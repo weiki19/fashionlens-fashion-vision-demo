@@ -1,0 +1,32 @@
+# Local-only course requirements, templates, and research notes
+_private/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Model caches and downloaded weights
+.cache/
+models/
+*.pth
+*.pt
+*.onnx
+
+# Generated build and render files
+build/
+dist/
+*.egg-info/
+*.log
+*.tmp
+
+# Office lock files
+~$*
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
