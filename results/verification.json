@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-21T09:44:59.215292+00:00",
+  "git": {
+    "commit": "48b60c8fe0cb8dc8c6d017ce1060701d682e9d7e",
+    "dirty": false
+  },
+  "unit_tests": {
+    "command": "python -m pytest --junitxml=work/pytest-results.xml",
+    "tests": 11,
+    "passed": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_seconds": 4.481,
+    "status": "passed"
+  },
+  "integration": {
+    "status": "passed",
+    "input": "examples/04_street_outfit_bag.jpg",
+    "output": "work/integration-smoke.png",
+    "device": "cpu",
+    "checks": {
+      "person_detected": true,
+      "mask_shape_matches_image": true,
+      "constrained_mask_zero_outside_roi": true,
+      "png_written": true
+    },
+    "detections": [
+      {
+        "label": "person",
+        "score": 0.9919
+      }
+    ]
+  }
+}
