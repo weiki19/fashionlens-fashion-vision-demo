@@ -1,0 +1,171 @@
+{
+  "models": {
+    "device": "cpu",
+    "detector": "fasterrcnn_resnet50_fpn",
+    "detector_weights": "https://download.pytorch.org/models/fasterrcnn_resnet50_fpn_coco-258fb6c6.pth",
+    "segmenter": "deeplabv3_resnet50",
+    "segmenter_weights": "https://download.pytorch.org/models/deeplabv3_resnet50_coco-cd0a2569.pth",
+    "detection_category_count": 91,
+    "segmentation_category_count": 21
+  },
+  "items": [
+    {
+      "input": "01_runway_chromat_janine.jpg",
+      "output": "01_runway_chromat_janine_fashionlens.png",
+      "image_size": [
+        425,
+        960
+      ],
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9967247843742371,
+          "box": [
+            23.119083404541016,
+            0.0,
+            399.9943542480469,
+            960.0
+          ]
+        },
+        {
+          "label": "person",
+          "score": 0.9290778040885925,
+          "box": [
+            368.646240234375,
+            420.875732421875,
+            425.0,
+            538.5626831054688
+          ]
+        }
+      ],
+      "detection_ms": 1184.98,
+      "segmentation_ms": 1956.39,
+      "roi_coverage": 0.89435,
+      "segmented_pixels_in_roi": 159377,
+      "detected_semantic_classes": [
+        "person",
+        "tvmonitor"
+      ]
+    },
+    {
+      "input": "02_runway_chromat_leyna.jpg",
+      "output": "02_runway_chromat_leyna_fashionlens.png",
+      "image_size": [
+        520,
+        700
+      ],
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.993848979473114,
+          "box": [
+            107.01988983154297,
+            55.39150619506836,
+            493.3988342285156,
+            692.3193359375
+          ]
+        }
+      ],
+      "detection_ms": 1269.72,
+      "segmentation_ms": 1169.71,
+      "roi_coverage": 0.678313,
+      "segmented_pixels_in_roi": 155549,
+      "detected_semantic_classes": [
+        "person",
+        "tvmonitor"
+      ]
+    },
+    {
+      "input": "03_street_style_2023.jpg",
+      "output": "03_street_style_2023_fashionlens.png",
+      "image_size": [
+        715,
+        960
+      ],
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9979647397994995,
+          "box": [
+            183.25326538085938,
+            10.55047607421875,
+            495.6217346191406,
+            953.1268310546875
+          ]
+        }
+      ],
+      "detection_ms": 1195.72,
+      "segmentation_ms": 1124.18,
+      "roi_coverage": 0.430466,
+      "segmented_pixels_in_roi": 155578,
+      "detected_semantic_classes": [
+        "person",
+        "sofa"
+      ]
+    },
+    {
+      "input": "04_street_outfit_bag.jpg",
+      "output": "04_street_outfit_bag_fashionlens.png",
+      "image_size": [
+        529,
+        960
+      ],
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9918621778488159,
+          "box": [
+            104.3799057006836,
+            0.0,
+            502.7363586425781,
+            932.9031372070312
+          ]
+        }
+      ],
+      "detection_ms": 1384.89,
+      "segmentation_ms": 1583.25,
+      "roi_coverage": 0.73304,
+      "segmented_pixels_in_roi": 172086,
+      "detected_semantic_classes": [
+        "person"
+      ]
+    },
+    {
+      "input": "05_menswear_suit_tie.jpg",
+      "output": "05_menswear_suit_tie_fashionlens.png",
+      "image_size": [
+        640,
+        960
+      ],
+      "detections": [
+        {
+          "label": "person",
+          "score": 0.9996929168701172,
+          "box": [
+            145.44699096679688,
+            34.83950424194336,
+            443.68170166015625,
+            920.5275268554688
+          ]
+        },
+        {
+          "label": "tie",
+          "score": 0.9985926747322083,
+          "box": [
+            271.0075378417969,
+            180.19705200195312,
+            320.3340759277344,
+            313.38104248046875
+          ]
+        }
+      ],
+      "detection_ms": 1254.06,
+      "segmentation_ms": 1297.79,
+      "roi_coverage": 0.431662,
+      "segmented_pixels_in_roi": 148228,
+      "detected_semantic_classes": [
+        "person"
+      ]
+    }
+  ]
+}
