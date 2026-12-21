@@ -295,7 +295,7 @@ async function main() {
     addText(slide, { name: "Stage heading", text: "系统执行的功能", x: 402, y: 188, w: 360, h: 34, size: "20pt", color: C.black, bold: true });
     const functions = [
       ["01", "目标定位", "检测人物、包袋、领带等目标"],
-      ["02", "像素分类", "DeepLabV3 对整张图逐像素预测"],
+      ["02", "像素分类", "DeepLabV3 输出逐像素语义类别"],
       ["03", "ROI 后处理", "只在检测框并集内显示前景掩码"],
       ["04", "结果输出", "四联图 PNG + manifest.json"],
     ];
@@ -303,9 +303,9 @@ async function main() {
       const y = 238 + i * 82;
       addText(slide, { name: `Function ${i + 1} number`, text: f[0], x: 402, y, w: 52, h: 32, size: "17pt", color: [C.teal, C.amberDark, C.teal, C.amberDark][i], bold: true });
       addText(slide, { name: `Function ${i + 1} title`, text: f[1], x: 462, y, w: 130, h: 32, size: "17pt", color: C.black, bold: true });
-      addText(slide, { name: `Function ${i + 1} detail`, text: f[2], x: 596, y, w: 300, h: 48, size: "15.5pt", color: C.ink });
+      addText(slide, { name: `Function ${i + 1} detail`, text: f[2], x: 596, y, w: 340, h: 48, size: "15.5pt", color: C.ink });
     });
-    addArrow(slide, "Features to output", 920, 354, 48, C.amber);
+    addArrow(slide, "Features to output", 952, 354, 34, C.amber);
     addRect(slide, { name: "Output frame", x: 986, y: 224, w: 220, h: 292, fill: C.white, line: C.black, radius: 18 });
     addText(slide, { name: "Output heading", text: "输出", x: 1008, y: 246, w: 176, h: 34, size: "22pt", color: C.black, bold: true, align: "center" });
     addText(slide, { name: "Output body", text: "原图\n检测框与置信度\n语义掩码\nROI 约束图\n\n运行清单", x: 1008, y: 296, w: 176, h: 190, size: "16pt", color: C.ink, align: "center" });
@@ -366,7 +366,7 @@ async function main() {
     addArrow(slide, "Seg arrow 1", 244, 240, 38);
     processBox(slide, { name: "Seg backbone", x: 286, y: 206, w: 210, title: "ResNet-50", detail: "深层语义特征", line: C.teal });
     addArrow(slide, "Seg arrow 2", 500, 240, 38);
-    processBox(slide, { name: "ASPP", x: 542, y: 206, w: 230, title: "ASPP", detail: "多尺度空洞卷积 + 全局池化", line: C.teal });
+    processBox(slide, { name: "ASPP", x: 542, y: 206, w: 230, title: "ASPP", detail: "空洞卷积 + 全局池化", line: C.teal });
     addArrow(slide, "Seg arrow 3", 776, 240, 38);
     processBox(slide, { name: "Logits", x: 818, y: 206, w: 180, title: "逐像素 logits", detail: "21 个通用类别", line: C.amberDark });
     addArrow(slide, "Seg arrow 4", 1002, 240, 38);
@@ -404,7 +404,7 @@ async function main() {
       text: `with torch.inference_mode():\n    raw = models.detector(detection_input)[0]\n    logits = models.segmenter(segmentation_input)["out"][0]\n    logits = tv_functional.resize(\n        logits.unsqueeze(0),\n        size=[image.height, image.width],\n        interpolation=InterpolationMode.BILINEAR,\n        antialias=True,\n    )[0]\n    semantic_mask = (\n        logits.argmax(0).to(torch.uint8).cpu().numpy()\n    )`,
       size: "13pt",
     });
-    addText(slide, { name: "Code takeaway", text: "代码保证：检测器使用 [0,1] 浮点输入；分割器使用带归一化的官方 transform；掩码在 argmax 前恢复到原图大小。", x: 72, y: 592, w: 1120, h: 58, size: "17pt", color: C.black, bold: true });
+    addText(slide, { name: "Code takeaway", text: "代码保证：检测器使用 [0,1] 浮点输入；分割器使用带归一化的官方 transform；掩码在 argmax 前恢复原尺寸。", x: 72, y: 592, w: 1120, h: 58, size: "16pt", color: C.black, bold: true });
     source(slide, "实际实现：fashionlens/models.py、fashionlens/pipeline.py；对应测试：tests/test_model_preprocessing.py");
   }
 
