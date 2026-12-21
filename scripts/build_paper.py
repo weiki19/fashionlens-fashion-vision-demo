@@ -108,7 +108,7 @@ def configure_document(document):
     heading._element.rPr.rFonts.set(qn("w:eastAsia"), "黑体")
     heading.font.size = Pt(14)
     heading.font.bold = True
-    heading.font.color.rgb = RGBColor(23, 50, 77)
+    heading.font.color.rgb = RGBColor(0, 0, 0)
     heading.paragraph_format.space_before = Pt(13)
     heading.paragraph_format.space_after = Pt(6)
     heading.paragraph_format.keep_with_next = True
@@ -166,7 +166,7 @@ def results_table(document, items):
     widths = [Cm(3.0), Cm(4.2), Cm(2.0), Cm(2.0), Cm(2.1), Cm(2.1)]
     headers = ["图像", "保留的目标（置信度）", "ROI内类别", "ROI覆盖", "检测/ms", "分割/ms"]
     for index, (cell, label) in enumerate(zip(table.rows[0].cells, headers, strict=True)):
-        shade(cell, "17324D")
+        shade(cell, "000000")
         cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         cell.width = widths[index]
         set_cell_margins(cell)
@@ -238,7 +238,7 @@ def build():
     p = document.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)
-    set_run_font(p.add_run("武汉纺织大学"), "黑体", 18, True, "17324D")
+    set_run_font(p.add_run("武汉纺织大学"), "黑体", 18, True, "000000")
     p = document.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)
@@ -248,7 +248,7 @@ def build():
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)
     p.paragraph_format.line_spacing = 1.35
-    set_run_font(p.add_run(TITLE), "黑体", 18, True, "17324D")
+    set_run_font(p.add_run(TITLE), "黑体", 18, True, "000000")
     for _ in range(5):
         document.add_paragraph()
     for line in ("学生姓名：栾志伟", "课程名称：时尚智能", "完成日期：2026年12月21日", "项目仓库：github.com/weiki19/fashionlens-fashion-vision-demo"):
@@ -263,7 +263,7 @@ def build():
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)
     p.paragraph_format.space_after = Pt(14)
-    set_run_font(p.add_run(TITLE), "黑体", 18, True, "17324D")
+    set_run_font(p.add_run(TITLE), "黑体", 18, True, "000000")
     p = document.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.first_line_indent = Pt(0)

@@ -23,7 +23,7 @@ class _HiddenAxes:
 
 
 def _clean_axis(axis: plt.Axes, title: str) -> None:
-    axis.set_title(title, fontsize=11, fontweight="bold", pad=8, color="#233142")
+    axis.set_title(title, fontsize=11, fontweight="bold", pad=8, color="#000000")
     axis.set_xticks([])
     axis.set_yticks([])
     for spine in axis.spines.values():
@@ -70,7 +70,7 @@ def render_panel(
         f"FashionLens result  ·  {summary}",
         fontsize=14,
         fontweight="bold",
-        color="#183153",
+        color="#000000",
     )
     fig.savefig(output, dpi=dpi, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)

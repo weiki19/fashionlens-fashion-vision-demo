@@ -11,19 +11,22 @@ const FINAL_DIR = path.join(ROOT, "deliverables");
 const DRAFT = path.join(BUILD, "FashionLens_答辩_draft.pptx");
 const FINAL = path.join(FINAL_DIR, "FashionLens_答辩.pptx");
 const FONT = "Microsoft YaHei";
+const CODE_FONT = FONT;
 
 const C = {
   paper: "#F7F4EF",
   white: "#FFFFFF",
-  navy: "#17324D",
-  teal: "#008F8C",
-  tealSoft: "#DCEFED",
-  amber: "#F2A541",
-  amberSoft: "#FFF0D6",
+  black: "#000000",
   ink: "#1F2937",
   muted: "#5C6773",
+  teal: "#008F8C",
+  amber: "#F2A541",
+  amberDark: "#C5750A",
+  amberSoft: "#FFF0D6",
   line: "#CBD5DF",
   pale: "#EEF2F5",
+  code: "#111827",
+  codeText: "#F3F4F6",
 };
 
 function addText(slide, {
@@ -38,13 +41,12 @@ function addText(slide, {
   bold = false,
   align = "left",
   valign = "top",
-  fill = "none",
 }) {
   const shape = slide.shapes.add({
     name,
     geometry: "textbox",
     position: { left: x, top: y, width: w, height: h },
-    fill,
+    fill: "none",
     line: { style: "solid", fill: "none", width: 0 },
   });
   shape.text = text;
@@ -72,7 +74,7 @@ function addRect(slide, {
     fill,
     line: line === "none"
       ? { style: "solid", fill: "none", width: 0 }
-      : { style: "solid", fill: line, width: 1.2 },
+      : { style: "solid", fill: line, width: 1.4 },
     borderRadius: radius,
   });
 }
@@ -91,54 +93,71 @@ function addArrow(slide, name, x, y, w, color = C.muted) {
   slide.shapes.add({
     name,
     geometry: "rightArrow",
-    position: { left: x, top: y, width: w, height: 22 },
+    position: { left: x, top: y, width: w, height: 24 },
     fill: color,
     line: { style: "solid", fill: "none", width: 0 },
   });
 }
 
-function baseSlide(presentation, { index, title, subtitle = "", dark = false }) {
+function addCode(slide, { name, text, x, y, w, h, size = "15pt" }) {
+  const shape = slide.shapes.add({
+    name,
+    geometry: "roundRect",
+    position: { left: x, top: y, width: w, height: h },
+    fill: C.code,
+    line: { style: "solid", fill: "none", width: 0 },
+    borderRadius: 16,
+  });
+  shape.text = text;
+  shape.text.insets = { left: 24, top: 20, right: 22, bottom: 18 };
+  shape.text.style = {
+    typeface: CODE_FONT,
+    fontSize: size,
+    color: C.codeText,
+    bold: false,
+    lineSpacing: 1.05,
+  };
+  return shape;
+}
+
+function baseSlide(presentation, { index, title, subtitle = "" }) {
   const slide = presentation.slides.add();
-  slide.background.fill = dark ? C.navy : C.paper;
-  if (title) {
+  slide.background.fill = C.paper;
+  addText(slide, {
+    name: "Title",
+    text: title,
+    x: 64,
+    y: 42,
+    w: 1152,
+    h: 58,
+    size: "30pt",
+    color: C.black,
+    bold: true,
+  });
+  if (subtitle) {
     addText(slide, {
-      name: "Title",
-      text: title,
+      name: "Subtitle",
+      text: subtitle,
       x: 64,
-      y: 44,
+      y: 105,
       w: 1152,
-      h: 58,
-      size: "30pt",
-      color: dark ? C.white : C.navy,
-      bold: true,
-    });
-    if (subtitle) {
-      addText(slide, {
-        name: "Subtitle",
-        text: subtitle,
-        x: 64,
-        y: 108,
-        w: 1120,
-        h: 52,
-        size: "17pt",
-        color: dark ? "#D6E0E8" : C.muted,
-      });
-    }
-    if (!dark) addRule(slide, "Title accent", 64, 162, 148, C.teal, 2);
-  }
-  if (index > 1) {
-    addText(slide, {
-      name: "Page number",
-      text: String(index).padStart(2, "0"),
-      x: 1180,
-      y: 678,
-      w: 44,
-      h: 24,
-      size: "11pt",
+      h: 48,
+      size: "17pt",
       color: C.muted,
-      align: "right",
     });
   }
+  addRule(slide, "Title accent", 64, 160, 148, C.teal, 2);
+  addText(slide, {
+    name: "Page number",
+    text: String(index).padStart(2, "0"),
+    x: 1180,
+    y: 678,
+    w: 44,
+    h: 24,
+    size: "11pt",
+    color: C.muted,
+    align: "right",
+  });
   return slide;
 }
 
@@ -148,7 +167,7 @@ function source(slide, text) {
     text,
     x: 64,
     y: 682,
-    w: 1080,
+    w: 1090,
     h: 22,
     size: "10.5pt",
     color: C.muted,
@@ -166,6 +185,12 @@ async function image(slide, name, relativePath, position, fit = "contain", alt =
   });
 }
 
+function processBox(slide, { name, x, y, w, title, detail, line = C.black }) {
+  addRect(slide, { name, x, y, w, h: 92, fill: C.white, line, radius: 14 });
+  addText(slide, { name: `${name} heading`, text: title, x: x + 14, y: y + 13, w: w - 28, h: 28, size: "17pt", color: C.black, bold: true, align: "center" });
+  addText(slide, { name: `${name} detail`, text: detail, x: x + 12, y: y + 45, w: w - 24, h: 34, size: "13pt", color: C.muted, align: "center" });
+}
+
 async function main() {
   await fs.mkdir(BUILD, { recursive: true });
   await fs.mkdir(FINAL_DIR, { recursive: true });
@@ -174,195 +199,212 @@ async function main() {
     slideSize: { width: 1280, height: 720 },
   });
 
-  // 1. Cover
+  // 1. Cover: light, black title, safe full-body image.
   {
     const slide = presentation.slides.add();
-    slide.background.fill = C.navy;
-    addRect(slide, { name: "Cover field", x: 0, y: 0, w: 720, h: 720, fill: C.navy });
+    slide.background.fill = C.paper;
     await image(slide, "Cover photograph", "examples/05_menswear_suit_tie.jpg",
       { left: 720, top: 0, width: 560, height: 720 }, "contain",
       "男装西装与领带示例照片");
     addText(slide, {
       name: "Cover kicker",
-      text: "《时尚智能》课程答辩  ·  2026.12.21",
-      x: 68,
-      y: 74,
-      w: 600,
-      h: 36,
-      size: "16pt",
-      color: "#8ED6D1",
-      bold: true,
+      text: "《时尚智能》课程项目答辩  ·  2026.12.21",
+      x: 68, y: 74, w: 610, h: 36,
+      size: "16pt", color: C.black, bold: true,
     });
     addRule(slide, "Cover accent", 68, 128, 84, C.amber, 4);
     addText(slide, {
       name: "Title",
       text: "FashionLens\n基于预训练模型的时尚图像\n目标检测与语义分割演示系统",
-      x: 68,
-      y: 166,
-      w: 610,
-      h: 242,
-      size: "31pt",
-      color: C.white,
-      bold: true,
+      x: 68, y: 166, w: 610, h: 242,
+      size: "31pt", color: C.black, bold: true,
     });
     addText(slide, {
       name: "Subtitle",
-      text: "从检测框到人物语义掩码",
-      x: 68,
-      y: 420,
-      w: 600,
-      h: 42,
-      size: "21pt",
-      color: C.amber,
+      text: "目标检测 × 逐像素分类 × ROI 约束融合",
+      x: 68, y: 420, w: 610, h: 42,
+      size: "20pt", color: C.black,
     });
     addText(slide, {
       name: "Presenter",
       text: "栾志伟\n武汉纺织大学",
-      x: 68,
-      y: 560,
-      w: 480,
-      h: 76,
-      size: "17pt",
-      color: "#D6E0E8",
+      x: 68, y: 560, w: 480, h: 76,
+      size: "17pt", color: C.ink,
     });
     addText(slide, {
       name: "Cover image credit",
       text: "封面照片：Alon Ben David，Channel10israel，CC BY-SA 4.0",
-      x: 68,
-      y: 681,
-      w: 610,
-      h: 22,
-      size: "10.5pt",
-      color: "#AEBBC7",
+      x: 68, y: 681, w: 610, h: 22,
+      size: "10.5pt", color: C.muted,
     });
   }
 
-  // 2. Course connection and scope
+  // 2. Functional goal
   {
     const slide = baseSlide(presentation, {
       index: 2,
-      title: "课程任务指向一个明确问题：让两种视觉输出协同工作",
-      subtitle: "保留教材中的预训练模型与低门槛流程，同时补充可验证的融合规则",
+      title: "课题目标：把两个预训练模型整合成可运行的功能系统",
+      subtitle: "用户只需要给出图片，系统完成检测、分割、融合和结果保存",
     });
-    addText(slide, {
-      name: "Left heading",
-      text: "课程给出的技术起点",
-      x: 72, y: 196, w: 510, h: 36,
-      size: "20pt", color: C.teal, bold: true,
+    await image(slide, "Input example", "examples/04_street_outfit_bag.jpg",
+      { left: 66, top: 202, width: 250, height: 360 }, "contain",
+      "户外裙装示例输入图");
+    addText(slide, { name: "Input label", text: "输入：一张 RGB 时尚图片", x: 72, y: 568, w: 250, h: 32, size: "16pt", color: C.black, bold: true, align: "center" });
+    addArrow(slide, "Input to features", 330, 354, 54, C.teal);
+    addText(slide, { name: "Stage heading", text: "系统执行的功能", x: 402, y: 188, w: 360, h: 34, size: "20pt", color: C.black, bold: true });
+    const functions = [
+      ["01", "目标定位", "检测 person、handbag、tie 等候选目标"],
+      ["02", "像素分类", "DeepLabV3 对整张图逐像素预测"],
+      ["03", "ROI 融合", "只保留检测框并集内的非背景掩码"],
+      ["04", "结果输出", "四联图 PNG + manifest.json"],
+    ];
+    functions.forEach((f, i) => {
+      const y = 238 + i * 82;
+      addText(slide, { name: `Function ${i + 1} number`, text: f[0], x: 402, y, w: 52, h: 32, size: "17pt", color: [C.teal, C.amberDark, C.teal, C.amberDark][i], bold: true });
+      addText(slide, { name: `Function ${i + 1} title`, text: f[1], x: 462, y, w: 130, h: 32, size: "17pt", color: C.black, bold: true });
+      addText(slide, { name: `Function ${i + 1} detail`, text: f[2], x: 596, y, w: 300, h: 48, size: "15.5pt", color: C.ink });
     });
-    addRule(slide, "Left heading rule", 72, 240, 500, C.teal, 2);
-    addText(slide, {
-      name: "Left body",
-      text: "Faster R-CNN：定位目标并给出类别置信度\n\nDeepLabV3：为像素分配通用语义类别\n\n课程目标：输入时尚图片，输出检测框与掩码",
-      x: 72, y: 268, w: 510, h: 320,
-      size: "18pt", color: C.ink,
-    });
-    addText(slide, {
-      name: "Right heading",
-      text: "FashionLens 的设计选择",
-      x: 654, y: 196, w: 548, h: 36,
-      size: "20pt", color: C.amber, bold: true,
-    });
-    addRule(slide, "Right heading rule", 654, 240, 548, C.amber, 2);
-    addText(slide, {
-      name: "Right body",
-      text: "用六类检测框的并集限定掩码显示区域\n\n明确区分通用语义分割与专用服装解析\n\n把真实运行、失败案例和开发提交纳入交付",
-      x: 654, y: 268, w: 548, h: 320,
-      size: "18pt", color: C.ink,
-    });
-    source(slide, "来源：课程 PPT 第141–163张；FashionLens 论文第1、2章");
+    addArrow(slide, "Features to output", 920, 354, 48, C.amber);
+    addRect(slide, { name: "Output frame", x: 986, y: 224, w: 220, h: 292, fill: C.white, line: C.black, radius: 18 });
+    addText(slide, { name: "Output heading", text: "输出", x: 1008, y: 246, w: 176, h: 34, size: "22pt", color: C.black, bold: true, align: "center" });
+    addText(slide, { name: "Output body", text: "原图\n检测框与置信度\n语义掩码\nROI 融合图\n\n运行清单", x: 1008, y: 296, w: 176, h: 190, size: "16pt", color: C.ink, align: "center" });
+    addText(slide, { name: "Boundary note", text: "课题边界：通用权重可完成人物与部分配件定位；细粒度服装解析仍需专用数据和微调。", x: 72, y: 618, w: 1080, h: 36, size: "17pt", color: C.black, bold: true });
+    source(slide, "来源：课程 PPT 第141–163张；FashionLens 论文第2、3章");
   }
 
-  // 3. Principle contrast
+  // 3. Architecture
   {
     const slide = baseSlide(presentation, {
       index: 3,
-      title: "检测回答“在哪里”，分割回答“哪些像素属于哪一类”",
-      subtitle: "两条分支相互补充，但不共享类别定义",
+      title: "总体架构：两条模型分支，一个 ROI 约束层",
+      subtitle: "Faster R-CNN 与 DeepLabV3 独立推理，融合只发生在输出阶段",
     });
-    addRect(slide, { name: "Detector panel", x: 64, y: 190, w: 550, h: 378, fill: C.white, line: C.teal, radius: 18 });
-    addRect(slide, { name: "Segmenter panel", x: 666, y: 190, w: 550, h: 378, fill: C.white, line: C.amber, radius: 18 });
-    addText(slide, { name: "Detector heading", text: "Faster R-CNN · 两阶段检测", x: 94, y: 214, w: 480, h: 38, size: "22pt", color: C.teal, bold: true });
-    addText(slide, { name: "Detector body", text: "ResNet-50 + FPN\n区域建议网络生成候选框\nRoI 特征同时预测类别与框偏移\n\n输出：person、tie 等离散目标", x: 94, y: 270, w: 485, h: 250, size: "18pt", color: C.ink });
-    addText(slide, { name: "Segmenter heading", text: "DeepLabV3 · 逐像素分类", x: 696, y: 214, w: 480, h: 38, size: "22pt", color: "#C5750A", bold: true });
-    addText(slide, { name: "Segmenter body", text: "ResNet-50 深层特征\nASPP 并行空洞卷积与全局池化\nargmax 生成逐像素类别\n\n输出：人物区域等通用语义掩码", x: 696, y: 270, w: 485, h: 250, size: "18pt", color: C.ink });
-    addText(slide, { name: "Boundary statement", text: "关键边界：本项目的 tie 框来自检测分支；DeepLabV3 的 person 掩码不会自动拆成衬衫、西装裤或领带。", x: 84, y: 595, w: 1110, h: 56, size: "17pt", color: C.navy, bold: true });
-    source(slide, "来源：黄健、张钢[3]；田萱等[2]；严毅等[6]；torchvision 官方预训练权重");
+    await image(slide, "Architecture diagram", "docs/assets/architecture.png",
+      { left: 136, top: 174, width: 1008, height: 494 }, "contain",
+      "FashionLens 系统架构图");
+    source(slide, "实现文件：fashionlens/models.py、pipeline.py、core.py、visualize.py、cli.py");
   }
 
-  // 4. Architecture
+  // 4. Faster R-CNN technical principle
   {
     const slide = baseSlide(presentation, {
       index: 4,
-      title: "系统流程：先独立预测，再在输出层建立约束",
-      subtitle: "检测框并集形成 ROI；ROI 外的语义类别统一视为背景",
+      title: "Faster R-CNN：两阶段检测给出边界框、类别与置信度",
+      subtitle: "torchvision 预训练 fasterrcnn_resnet50_fpn，主干为 ResNet-50 + FPN",
     });
-    await image(slide, "Architecture diagram", "docs/assets/architecture.png",
-      { left: 138, top: 180, width: 1004, height: 493 }, "contain",
-      "FashionLens 系统架构图");
-    source(slide, "来源：docs/architecture.md；scripts/build_architecture.py");
+    processBox(slide, { name: "Input", x: 66, y: 218, w: 170, title: "输入", detail: "RGB 图像", line: C.black });
+    addArrow(slide, "Arrow 1", 240, 252, 38);
+    processBox(slide, { name: "Backbone", x: 282, y: 218, w: 210, title: "ResNet-50", detail: "FPN 多尺度特征图", line: C.teal });
+    addArrow(slide, "Arrow 2", 496, 252, 38);
+    processBox(slide, { name: "RPN", x: 538, y: 218, w: 190, title: "区域建议网络", detail: "候选框 + 前景分数", line: C.teal });
+    addArrow(slide, "Arrow 3", 732, 252, 38);
+    processBox(slide, { name: "RoI Head", x: 774, y: 218, w: 190, title: "RoI 特征", detail: "类别 + 框偏移", line: C.amberDark });
+    addArrow(slide, "Arrow 4", 968, 252, 38);
+    processBox(slide, { name: "Detection output", x: 1010, y: 218, w: 196, title: "检测结果", detail: "box / label / score", line: C.amberDark });
+
+    addText(slide, { name: "Filter heading", text: "本项目在检测结果后增加过滤与去重规则", x: 78, y: 362, w: 620, h: 34, size: "20pt", color: C.black, bold: true });
+    addText(slide, { name: "Filter body", text: "1  只保留六类：person / backpack / umbrella\n                    handbag / tie / suitcase\n\n2  删除 score < 0.55 的检测结果\n\n3  NMS 后抑制同类别嵌套框：\n    低分框至少 85% 面积落入高分框则删除\n    不同类别不互相抑制", x: 78, y: 408, w: 620, h: 214, size: "16pt", color: C.ink });
+    addRect(slide, { name: "Output example", x: 742, y: 374, w: 458, h: 240, fill: C.white, line: C.black, radius: 18 });
+    addText(slide, { name: "Output example heading", text: "实际输出示例：男装图", x: 766, y: 392, w: 410, h: 32, size: "19pt", color: C.black, bold: true });
+    addText(slide, { name: "Output example value 1", text: "person  1.00", x: 766, y: 446, w: 390, h: 36, size: "24pt", color: C.teal, bold: true });
+    addText(slide, { name: "Output example desc 1", text: "人物整体边界框", x: 766, y: 486, w: 390, h: 28, size: "15.5pt", color: C.muted });
+    addText(slide, { name: "Output example value 2", text: "tie  1.00", x: 766, y: 526, w: 390, h: 36, size: "24pt", color: C.amberDark, bold: true });
+    addText(slide, { name: "Output example desc 2", text: "领带局部边界框", x: 766, y: 566, w: 390, h: 28, size: "15.5pt", color: C.muted });
+    addText(slide, { name: "Technical note", text: "技术作用：提供离散目标的准确位置与类别，为后续 ROI 约束提供区域。", x: 78, y: 628, w: 1080, h: 32, size: "17pt", color: C.black, bold: true });
+    source(slide, "来源：黄健、张钢[3]；陈友三等[4]；results/manifest.json");
   }
 
-  // 5. Development evidence
+  // 5. DeepLabV3 and ROI formula
   {
     const slide = baseSlide(presentation, {
       index: 5,
-      title: "三次修正让演示从“能跑”变成“可核验”",
-      subtitle: "测试、真实推理和目视检查分别发现了不同层次的问题",
+      title: "DeepLabV3：逐像素分类，再用检测区域约束掩码",
+      subtitle: "官方权重预处理包含 ImageNet 归一化与尺度变换；输出 logits 恢复原图尺寸",
     });
-    const rows = [
-      ["01", "类别过滤", "完整 COCO 类别表被误当成允许标签表", "固定为六类，并测试无关类别不会进入结果"],
-      ["02", "权重预处理", "0–255 输入与缺少 ImageNet 归一化导致整图误判", "调用两组官方 transforms；掩码恢复到原图尺寸"],
-      ["03", "嵌套框去重", "同一人物出现全身框与上身高分框", "同类别、包含率 ≥85% 时抑制低分框；不同类别保留"],
-    ];
-    rows.forEach((r, i) => {
-      const y = 192 + i * 132;
-      addText(slide, { name: `Step ${i + 1} number`, text: r[0], x: 74, y, w: 68, h: 44, size: "24pt", color: i === 0 ? C.teal : i === 1 ? C.amber : "#C5750A", bold: true });
-      addText(slide, { name: `Step ${i + 1} title`, text: r[1], x: 150, y, w: 190, h: 40, size: "20pt", color: C.navy, bold: true });
-      addText(slide, { name: `Step ${i + 1} issue`, text: r[2], x: 348, y: y - 1, w: 370, h: 80, size: "16.5pt", color: C.muted });
-      addArrow(slide, `Step ${i + 1} arrow`, 730, y + 10, 56, C.line);
-      addText(slide, { name: `Step ${i + 1} fix`, text: r[3], x: 805, y: y - 1, w: 390, h: 86, size: "16.5pt", color: C.ink, bold: i === 1 });
-      if (i < 2) addRule(slide, `Step ${i + 1} divider`, 74, y + 104, 1120, C.line, 1);
-    });
-    addText(slide, { name: "Evidence count", text: "10 项单元测试通过  ·  5 张真实输出  ·  1 份运行清单", x: 150, y: 616, w: 1000, h: 40, size: "20pt", color: C.navy, bold: true });
-    source(slide, "来源：tests/；提交 d134710（官方 transforms）、b2de053（嵌套框抑制）；docs/development-log.md");
+    processBox(slide, { name: "Seg input", x: 70, y: 206, w: 170, title: "RGB 图像", detail: "预处理后的输入", line: C.black });
+    addArrow(slide, "Seg arrow 1", 244, 240, 38);
+    processBox(slide, { name: "Seg backbone", x: 286, y: 206, w: 210, title: "ResNet-50", detail: "深层语义特征", line: C.teal });
+    addArrow(slide, "Seg arrow 2", 500, 240, 38);
+    processBox(slide, { name: "ASPP", x: 542, y: 206, w: 230, title: "ASPP", detail: "多尺度空洞卷积 + 全局池化", line: C.teal });
+    addArrow(slide, "Seg arrow 3", 776, 240, 38);
+    processBox(slide, { name: "Logits", x: 818, y: 206, w: 180, title: "逐像素 logits", detail: "21 个通用类别", line: C.amberDark });
+    addArrow(slide, "Seg arrow 4", 1002, 240, 38);
+    processBox(slide, { name: "Mask", x: 1044, y: 206, w: 164, title: "argmax", detail: "语义掩码 M", line: C.amberDark });
+
+    addRect(slide, { name: "Formula box", x: 74, y: 348, w: 548, h: 244, fill: C.white, line: C.black, radius: 18 });
+    addText(slide, { name: "Formula heading", text: "ROI 约束规则", x: 100, y: 366, w: 480, h: 34, size: "20pt", color: C.black, bold: true });
+    addText(slide, { name: "Formula R", text: "R = B1 ∪ B2 ∪ … ∪ Bk", x: 100, y: 418, w: 480, h: 42, size: "24pt", color: C.ink, bold: true });
+    addText(slide, { name: "Formula mask", text: "Mroi(p) = M(p)，当 p ∈ R\n             0，当 p ∉ R", x: 100, y: 474, w: 480, h: 74, size: "22pt", color: C.ink });
+    addText(slide, { name: "Formula explanation", text: "R 为所有保留检测框的并集；区域外全部归为背景。", x: 100, y: 552, w: 480, h: 28, size: "15.5pt", color: C.muted });
+
+    addText(slide, { name: "Mask boundary heading", text: "代码实现后的真实结果", x: 668, y: 354, w: 520, h: 34, size: "20pt", color: C.black, bold: true });
+    addText(slide, { name: "Mask boundary body", text: "五张图的 ROI 内都出现 person\n\n男装图检测到 tie（1.00），分割仍只输出 person\n\n秀场/室内图框内仍有 tvmonitor、sofa 误分类\n\nROI 只约束显示范围\n通用权重不提供衬衫、裤装等细粒度类别", x: 668, y: 406, w: 540, h: 232, size: "15.5pt", color: C.ink });
+    source(slide, "来源：田萱等[2]；姜枫等[5]；严毅等[6]；results/manifest.json");
   }
 
-  // 6. Inputs and settings
+  // 6. Real code: preprocessing and dual-model inference
   {
     const slide = baseSlide(presentation, {
       index: 6,
-      title: "五张开放授权图片，使用同一套配置完成批处理",
-      subtitle: "CPU · 最长边 960 px · 检测阈值 0.55 · 掩码透明度 0.48",
+      title: "核心代码一：按官方预处理分别运行两个模型",
+      subtitle: "代码位于 fashionlens/pipeline.py；输入缩放、归一化与掩码尺寸恢复均由代码完成",
     });
-    const pics = [
-      ["examples/01_runway_chromat_janine.jpg", "秀场全身"],
-      ["examples/02_runway_chromat_leyna.jpg", "秀场近全身"],
-      ["examples/03_street_style_2023.jpg", "室内街头造型"],
-      ["examples/04_street_outfit_bag.jpg", "户外裙装与包袋"],
-      ["examples/05_menswear_suit_tie.jpg", "男装西装与领带"],
-    ];
-    for (const [i, p] of pics.entries()) {
-      const x = 54 + i * 236;
-      await image(slide, `Input ${i + 1}`, p[0], { left: x, top: 190, width: 208, height: 322 }, "contain", p[1]);
-      addText(slide, { name: `Input ${i + 1} label`, text: p[1], x, y: 528, w: 208, h: 36, size: "16pt", color: C.navy, bold: true, align: "center" });
-    }
-    addText(slide, { name: "Licensing note", text: "来源与许可证逐张列于 examples/ATTRIBUTION.md；结果不进行人工修图、替换检测框或补画掩码。", x: 72, y: 606, w: 1110, h: 40, size: "17pt", color: C.ink });
-    source(slide, "来源：examples/；results/manifest.json；核验日期 2026-12-21");
+    addText(slide, { name: "Code 1 heading", text: "① 读取官方权重自带的 transforms", x: 70, y: 188, w: 540, h: 32, size: "19pt", color: C.black, bold: true });
+    addCode(slide, {
+      name: "Code block preprocessing",
+      x: 70, y: 232, w: 548, h: 326,
+      text: `detection_input = (\n    models.detection_transform(image)\n    .unsqueeze(0).to(models.device)\n)\nsegmentation_input = (\n    models.segmentation_transform(image)\n    .unsqueeze(0).to(models.device)\n)`,
+      size: "15.5pt",
+    });
+    addText(slide, { name: "Code 2 heading", text: "② 双模型推理并恢复逐像素预测", x: 656, y: 188, w: 550, h: 32, size: "19pt", color: C.black, bold: true });
+    addCode(slide, {
+      name: "Code block inference",
+      x: 656, y: 232, w: 554, h: 326,
+      text: `with torch.inference_mode():\n    raw = models.detector(detection_input)[0]\n    logits = models.segmenter(segmentation_input)["out"][0]\n    logits = tv_functional.resize(\n        logits.unsqueeze(0),\n        size=[image.height, image.width],\n        interpolation=InterpolationMode.BILINEAR,\n        antialias=True,\n    )[0]\n    semantic_mask = (\n        logits.argmax(0).to(torch.uint8).cpu().numpy()\n    )`,
+      size: "13pt",
+    });
+    addText(slide, { name: "Code takeaway", text: "代码保证：检测器使用 [0,1] 浮点输入；分割器使用带归一化的官方 transform；掩码在 argmax 前恢复到原图大小。", x: 72, y: 592, w: 1120, h: 58, size: "17pt", color: C.black, bold: true });
+    source(slide, "实际实现：fashionlens/models.py、fashionlens/pipeline.py；对应测试：tests/test_model_preprocessing.py");
   }
 
-  // 7. Quantitative results table
+  // 7. Real code: filtering, deduplication, ROI constraint
   {
     const slide = baseSlide(presentation, {
       index: 7,
-      title: "检测提供了主体与配件线索，分割仍停留在人物级",
-      subtitle: "五张图全部得到 person 掩码；只有男装图额外保留 tie 检测框",
+      title: "核心代码二：过滤、去重和 ROI 约束都有实现与测试",
+      subtitle: "不是只调用模型：关键规则写入 core.py，并由 pytest 自动检查",
+    });
+    addText(slide, { name: "Code 3 heading", text: "检测过滤与嵌套框去重", x: 70, y: 188, w: 620, h: 32, size: "19pt", color: C.black, bold: true });
+    addCode(slide, {
+      name: "Code block filtering",
+      x: 70, y: 232, w: 630, h: 326,
+      text: `supported = {"person", "backpack", "umbrella",\n             "handbag", "tie", "suitcase"}\nfor box, score, label_id in zip(...):\n    name = category_names[int(label_id)]\n    if name not in supported or score < threshold:\n        continue\n\n# 同类别嵌套框：低分框至少 85% 被高分框包含\nif intersection / candidate_area >= 0.85:\n    duplicate = True`,
+      size: "14.5pt",
+    });
+    addText(slide, { name: "Code 4 heading", text: "ROI 内保留，框外归零", x: 740, y: 188, w: 460, h: 32, size: "19pt", color: C.black, bold: true });
+    addCode(slide, {
+      name: "Code block ROI",
+      x: 740, y: 232, w: 470, h: 190,
+      text: `roi = detection_roi(\n    detections, image.size\n)\nconstrained_mask = constrain_mask(\n    semantic_mask, roi\n)`,
+      size: "16pt",
+    });
+    addText(slide, { name: "Test heading", text: "自动化验证", x: 740, y: 448, w: 450, h: 32, size: "19pt", color: C.black, bold: true });
+    addText(slide, { name: "Test body", text: "pytest：10 passed\n\n覆盖类别过滤、嵌套框抑制、ROI 并集与裁剪、框外归零、颜色映射、缩放、官方 transforms 和 PNG 渲染", x: 740, y: 490, w: 470, h: 150, size: "16pt", color: C.ink });
+    source(slide, "实际实现：fashionlens/core.py、pipeline.py；测试：tests/test_core.py、test_visualization.py、test_model_preprocessing.py");
+  }
+
+  // 8. Functional results table
+  {
+    const slide = baseSlide(presentation, {
+      index: 8,
+      title: "功能运行结果：五张图片均生成四联图和结构化清单",
+      subtitle: "CPU · 最长边 960 px · 检测阈值 0.55 · 平均检测 1257.9 ms / 平均分割 1426.3 ms",
     });
     const table = slide.tables.add({
       rows: 6,
       columns: 5,
       left: 64,
-      top: 190,
+      top: 185,
       width: 790,
       height: 408,
       columnWidths: [165, 190, 210, 110, 115],
@@ -386,14 +428,14 @@ async function main() {
           bold: r === 0,
           color: r === 0 ? C.white : C.ink,
         };
-        cell.fill = r === 0 ? C.navy : (r % 2 ? C.white : C.pale);
+        cell.fill = r === 0 ? C.black : (r % 2 ? C.white : C.pale);
       }
     }
     const kpis = [
-      ["1257.9 ms", "平均检测耗时", C.teal],
-      ["1426.3 ms", "平均分割耗时", C.amber],
-      ["5 / 5", "结果包含 person 掩码", C.navy],
-      ["1", "达到阈值的非人物配件：tie", "#C5750A"],
+      ["5 / 5", "图片完成四联图与清单输出", C.teal],
+      ["1", "非人物配件检测：tie 1.00", C.amberDark],
+      ["1257.9 ms", "检测阶段平均耗时", C.teal],
+      ["1426.3 ms", "分割阶段平均耗时", C.amberDark],
     ];
     kpis.forEach((k, i) => {
       const y = 194 + i * 104;
@@ -401,67 +443,48 @@ async function main() {
       addText(slide, { name: `KPI ${i + 1} value`, text: k[0], x: 912, y: y + 10, w: 286, h: 34, size: "23pt", color: k[2], bold: true });
       addText(slide, { name: `KPI ${i + 1} label`, text: k[1], x: 912, y: y + 48, w: 286, h: 24, size: "13.5pt", color: C.muted });
     });
-    source(slide, "来源：results/manifest.json；耗时仅描述本次 CPU 运行，不是数据集精度或跨硬件基准");
+    source(slide, "数据来源：results/manifest.json；耗时只描述本次 CPU 运行，不是服装数据集精度或跨硬件基准");
   }
 
-  // 8. Runway evidence
-  {
-    const slide = baseSlide(presentation, {
-      index: 8,
-      title: "秀场案例：ROI 抑制框外伪彩，框内错误仍然存在",
-      subtitle: "检测框并集覆盖 89.4% 图像，但语义预测在框内仍出现 tvmonitor",
-    });
-    await image(slide, "Runway result panel", "results/01_runway_chromat_janine_fashionlens.png",
-      { left: 40, top: 184, width: 670, height: 474 }, "contain",
-      "秀场造型的四联图：原图、检测、语义预测与 ROI 融合");
-    const bullets = [
-      ["保留两个框", "主人物 1.00；右缘局部人物 0.93。二者不是包含关系，因此都保留。"],
-      ["约束只改变显示范围", "区域外的非背景像素被置零；区域内的类别错误不会被修正。"],
-      ["失败也有信息", "现场显示屏被预测为 tvmonitor，说明舞台背景是稳定干扰源。"],
-    ];
-    bullets.forEach((b, i) => {
-      const y = 198 + i * 136;
-      addText(slide, { name: `Observation ${i + 1} heading`, text: b[0], x: 748, y, w: 450, h: 34, size: "19pt", color: [C.teal, C.amber, "#C5750A"][i], bold: true });
-      addText(slide, { name: `Observation ${i + 1} body`, text: b[1], x: 748, y: y + 38, w: 450, h: 76, size: "16.5pt", color: C.ink });
-    });
-    source(slide, "来源：results/01_runway_chromat_janine_fashionlens.png；results/manifest.json");
-  }
-
-  // 9. Accessory boundary
+  // 9. Safe multi-result demonstration: two conservative, high-information cases.
   {
     const slide = baseSlide(presentation, {
       index: 9,
-      title: "配饰证据揭示边界：检测框与像素类别并不等价",
-      subtitle: "同一个系统，一侧漏掉包袋，另一侧成功定位领带但掩码仍只有 person",
+      title: "功能演示：两张代表性图片的完整处理结果",
+      subtitle: "每张图自动输出原图、检测、语义预测和 ROI 融合结果",
     });
-    await image(slide, "Street outfit result", "results/04_street_outfit_bag_fashionlens.png",
-      { left: 38, top: 184, width: 578, height: 445 }, "contain", "户外裙装与包袋的四联图");
-    await image(slide, "Menswear result", "results/05_menswear_suit_tie_fashionlens.png",
-      { left: 664, top: 184, width: 578, height: 445 }, "contain", "男装西装与领带的四联图");
-    addText(slide, { name: "Street finding", text: "检测只保留 person 0.99。斜挎包与购物袋没有成为 handbag；掩码把部分包袋并入人物色。", x: 62, y: 630, w: 530, h: 54, size: "15.5pt", color: C.ink, bold: true });
-    addText(slide, { name: "Menswear finding", text: "检测为 person 1.00 + tie 1.00。分割仍只输出 person，领带框来自检测分支。", x: 688, y: 630, w: 530, h: 54, size: "15.5pt", color: C.ink, bold: true });
-    source(slide, "来源：results/04_street_outfit_bag_fashionlens.png；results/05_menswear_suit_tie_fashionlens.png；manifest.json");
+    const demos = [
+      ["results/04_street_outfit_bag_fashionlens.png", "户外裙装与包袋", "person 0.99；掩码仍只有 person\n斜挎包与购物袋未成为 handbag 类别"],
+      ["results/05_menswear_suit_tie_fashionlens.png", "男装西装与领带", "person 1.00 + tie 1.00\n领带框来自检测分支，分割仍只有 person"],
+    ];
+    for (const [i, item] of demos.entries()) {
+      const x = 74 + i * 596;
+      await image(slide, `Demo result ${i + 1}`, item[0],
+        { left: x, top: 178, width: 540, height: 394 }, "contain", `${item[1]}四联结果图`);
+      addText(slide, { name: `Demo ${i + 1} label`, text: item[1], x, y: 582, w: 540, h: 34, size: "20pt", color: C.black, bold: true, align: "center" });
+      addText(slide, { name: `Demo ${i + 1} note`, text: item[2], x: x + 18, y: 620, w: 504, h: 48, size: "15pt", color: C.ink, align: "center" });
+    }
+    source(slide, "真实输出：results/*_fashionlens.png；每张图的数据与耗时记录在 results/manifest.json");
   }
 
-  // 10. Conclusion
+  // 10. Technical conclusion and next steps
   {
     const slide = baseSlide(presentation, {
       index: 10,
-      title: "结论：这是一套可复核的课程基线，不是专用服装解析器",
-      subtitle: "更有价值的交付包含真实结果、失败证据和能复现它们的工程过程",
+      title: "结论：系统功能已实现，细粒度服装解析是下一阶段",
+      subtitle: "课题由可运行代码、真实输出、测试结果和明确的能力边界共同支撑",
     });
-    addText(slide, { name: "Achieved heading", text: "已经完成", x: 74, y: 194, w: 420, h: 36, size: "22pt", color: C.teal, bold: true });
-    addRule(slide, "Achieved rule", 74, 238, 470, C.teal, 2);
-    addText(slide, { name: "Achieved body", text: "五个真实结果与一份结构化清单\n\n十项单元测试与三次可见修正\n\n公开仓库保存代码、许可、论文和提交历史", x: 74, y: 266, w: 480, h: 285, size: "18pt", color: C.ink });
-    addText(slide, { name: "Next heading", text: "下一步", x: 650, y: 194, w: 480, h: 36, size: "22pt", color: "#C5750A", bold: true });
-    addRule(slide, "Next rule", 650, 238, 530, C.amber, 2);
-    addText(slide, { name: "Next body", text: "使用带像素掩码的服装数据并统一类别\n\n微调检测头或服装解析模型，增加 mAP、IoU 评价\n\n用多次运行记录均值与波动，再讨论延时和部署", x: 650, y: 266, w: 530, h: 285, size: "18pt", color: C.ink });
-    addRect(slide, { name: "Takeaway background", x: 74, y: 572, w: 1130, h: 76, fill: C.amberSoft, radius: 16 });
-    addText(slide, { name: "Takeaway", text: "可演示，不等于可替代专用服装解析；把能力边界说清楚，结果才有研究价值。", x: 102, y: 590, w: 1074, h: 38, size: "19pt", color: C.navy, bold: true, align: "center" });
-    source(slide, "项目：github.com/weiki19/fashionlens-fashion-vision-demo；论文与答辩材料见仓库 deliverables/");
+    addText(slide, { name: "Completed heading", text: "已经完成的工作", x: 74, y: 194, w: 500, h: 34, size: "21pt", color: C.black, bold: true });
+    addRule(slide, "Completed rule", 74, 238, 480, C.teal, 2);
+    addText(slide, { name: "Completed body", text: "两个预训练模型的加载与官方预处理\n\n检测过滤、嵌套框去重、ROI 掩码约束\n\n四联图、JSON 清单、单图与目录批处理\n\n10 项自动化测试与公开开发记录", x: 74, y: 266, w: 500, h: 250, size: "18pt", color: C.ink });
+    addText(slide, { name: "Next heading", text: "需要继续完成", x: 650, y: 194, w: 500, h: 34, size: "21pt", color: C.black, bold: true });
+    addRule(slide, "Next rule", 650, 238, 520, C.amber, 2);
+    addText(slide, { name: "Next body", text: "建立带像素掩码的细粒度服装数据集\n\n微调检测与分割模型，增加 mAP、IoU 指标\n\n区分衬衫、外套、裙装、裤装和配饰掩码\n\n优化推理速度后进行多轮稳定性和部署测试", x: 650, y: 266, w: 520, h: 250, size: "18pt", color: C.ink });
+    addRect(slide, { name: "Takeaway background", x: 74, y: 570, w: 1130, h: 76, fill: C.amberSoft, radius: 16 });
+    addText(slide, { name: "Takeaway", text: "代码负责把模型变成系统，测试与真实结果负责证明系统确实完成了这些功能。", x: 102, y: 588, w: 1074, h: 38, size: "19pt", color: C.black, bold: true, align: "center" });
+    source(slide, "项目：github.com/weiki19/fashionlens-fashion-vision-demo；技术实现见 fashionlens/、tests/、results/");
   }
 
-  // Save draft and render previews for inspection.
   for (const [index, renderedSlide] of presentation.slides.items.entries()) {
     const stem = `slide-${String(index + 1).padStart(2, "0")}`;
     const png = await presentation.export({ slide: renderedSlide, format: "png", scale: 1 });
@@ -477,7 +500,7 @@ async function main() {
   const receipt = path.join(BUILD, "FashionLens_答辩.validation.json");
   const result = await finalizePresentation({
     explicitTotalSlideCount: 10,
-    requiredNativeTableOwnerSlides: [7],
+    requiredNativeTableOwnerSlides: [8],
     workspaceDir: ROOT,
     candidatePath: DRAFT,
     finalPath: FINAL,
@@ -487,7 +510,7 @@ async function main() {
     layoutArgs: [
       "--expected-slide-size-emu", "12192000,6858000",
       "--validate-bullet-geometry",
-      "--require-native-table-slide", "7",
+      "--require-native-table-slide", "8",
     ],
     fontPolicy: { basis: "design", families: [FONT] },
     verifyArtifactToolImport: true,
@@ -500,4 +523,3 @@ main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
-

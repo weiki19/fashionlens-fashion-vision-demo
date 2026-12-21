@@ -12,7 +12,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 
 COLORS = {
-    "ink": "#17324D",
+    "ink": "#000000",
     "teal": "#008F8C",
     "amber": "#F2A541",
     "paper": "#F7F4EF",
