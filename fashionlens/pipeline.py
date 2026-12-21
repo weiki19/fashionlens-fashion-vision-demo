@@ -17,6 +17,7 @@ from .core import (
     detection_name_to_id,
     detection_roi,
     filter_detections,
+    suppress_contained_duplicates,
 )
 from .labels import DETECTION_LABELS
 from .models import ModelBundle
@@ -106,6 +107,7 @@ def infer_image(
         models.detection_categories,
         detection_threshold,
     )
+    detections = suppress_contained_duplicates(detections)
     roi = detection_roi(detections, image.size)
     constrained_mask = constrain_mask(semantic_mask, roi)
     visible_classes = np.unique(semantic_mask[roi & (semantic_mask != 0)])

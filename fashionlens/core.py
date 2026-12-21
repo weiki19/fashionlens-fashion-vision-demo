@@ -50,6 +50,40 @@ def filter_detections(
     return kept
 
 
+def suppress_contained_duplicates(
+    detections: Sequence[dict[str, object]],
+    containment_threshold: float = 0.85,
+) -> list[dict[str, object]]:
+    """Remove lower-score boxes of the same class nested in a kept box.
+
+    This complements the detector's IoU-based non-maximum suppression. A small
+    upper-body box and a full-body box can have low IoU even when the former is
+    almost entirely contained in the latter. Boxes for different classes are
+    never compared, so a tie inside a person remains a separate detection.
+    """
+
+    if not 0.0 < containment_threshold <= 1.0:
+        raise ValueError("containment_threshold must be in (0, 1]")
+    kept: list[dict[str, object]] = []
+    for candidate in sorted(detections, key=lambda row: float(row["score"]), reverse=True):
+        cx1, cy1, cx2, cy2 = (float(value) for value in candidate["box"])
+        candidate_area = max(0.0, cx2 - cx1) * max(0.0, cy2 - cy1)
+        duplicate = False
+        for accepted in kept:
+            if accepted["label"] != candidate["label"]:
+                continue
+            ax1, ay1, ax2, ay2 = (float(value) for value in accepted["box"])
+            intersection = max(0.0, min(cx2, ax2) - max(cx1, ax1)) * max(
+                0.0, min(cy2, ay2) - max(cy1, ay1)
+            )
+            if candidate_area and intersection / candidate_area >= containment_threshold:
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append(candidate)
+    return kept
+
+
 def detection_roi(
     detections: Sequence[dict[str, object]], image_size: tuple[int, int]
 ) -> np.ndarray:
