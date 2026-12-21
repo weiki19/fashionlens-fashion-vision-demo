@@ -66,7 +66,7 @@ python -m fashionlens.cli --input examples\05_menswear_suit_tie.jpg `
 1. 输入原图；
 2. Faster R-CNN 检测框与置信度；
 3. DeepLabV3 未加约束的通用语义预测；
-4. ROI 约束后的掩码与检测框融合结果。
+4. ROI 约束可视化：检测框并集外显示背景，并集内保留原语义掩码。
 
 `results/manifest.json` 记录模型权重 URL、设备、检测框、ROI 覆盖率、
 ROI 内类别和两阶段耗时。

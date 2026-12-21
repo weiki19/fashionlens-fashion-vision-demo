@@ -16,8 +16,8 @@ the presentation layer.
    class index per pixel with `argmax`.
 5. Build a boolean region of interest (ROI) from the union of kept detection
    boxes. Outside that region, replace the semantic class with background.
-6. Render input, detections, raw semantic prediction, and constrained fusion in
-   a four-panel report. Save one JSON manifest for the batch.
+6. Render input, detections, raw semantic prediction, and ROI-constrained
+   visualization in a four-panel report. Save one JSON manifest for the batch.
 
 ## Design decisions
 
@@ -25,9 +25,10 @@ the presentation layer.
   Downloading weights happens through torchvision on first use.
 - **Explicit category filtering:** COCO has many unrelated classes; filtering
   keeps the visual explanation focused on fashion subjects and carried items.
-- **Detection guides segmentation:** the ROI constraint suppresses semantic
-  predictions outside detected subjects. It does not create new clothing
-  classes and cannot repair a missed detection.
+- **Output-only visualization constraint:** both models always run
+  independently. The ROI rule suppresses the display of semantic predictions
+  outside detected subjects; it does not fuse models, features, or logits, does
+  not create new clothing classes, and cannot repair a missed detection.
 - **Separation of inference and drawing:** prediction functions return arrays
   and plain records, so unit tests can validate filtering, ROI construction,
   mask constraint, and rendering without downloading weights.

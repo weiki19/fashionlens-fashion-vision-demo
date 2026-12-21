@@ -37,7 +37,7 @@ def render_panel(
     mask_alpha: float = 0.48,
     dpi: int = 170,
 ) -> Path:
-    """Save a reproducible input/detection/segmentation/fusion panel."""
+    """Save a reproducible input/detection/segmentation/constrained-view panel."""
 
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -49,7 +49,7 @@ def render_panel(
         image_array, result.semantic_mask, alpha=mask_alpha, roi=result.roi
     )
     constrained_image = Image.fromarray(constraining_panel)
-    fused_panel = draw_detections(constrained_image, result.detections)
+    constrained_panel = draw_detections(constrained_image, result.detections)
 
     fig, axes = plt.subplots(2, 2, figsize=(12, 9.2), constrained_layout=True)
     fig.patch.set_facecolor("#f7f4ef")
@@ -57,7 +57,7 @@ def render_panel(
         (image, "01  Input image"),
         (detection_panel, "02  Faster R-CNN detections"),
         (Image.fromarray(raw_segmentation), "03  DeepLabV3 semantic prediction"),
-        (fused_panel, "04  ROI-constrained fusion"),
+        (constrained_panel, "04  ROI-constrained visualization"),
     )
     for axis, (panel, title) in zip(axes.flat, panels, strict=True):
         axis.imshow(panel)

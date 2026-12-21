@@ -114,6 +114,17 @@ def configure_document(document):
     heading.paragraph_format.keep_with_next = True
     heading.paragraph_format.first_line_indent = Pt(0)
 
+    subheading = document.styles["Heading 2"]
+    subheading.font.name = "Times New Roman"
+    subheading._element.rPr.rFonts.set(qn("w:eastAsia"), "黑体")
+    subheading.font.size = Pt(13)
+    subheading.font.bold = True
+    subheading.font.color.rgb = RGBColor(0, 0, 0)
+    subheading.paragraph_format.space_before = Pt(8)
+    subheading.paragraph_format.space_after = Pt(4)
+    subheading.paragraph_format.keep_with_next = True
+    subheading.paragraph_format.first_line_indent = Pt(0)
+
     header = section.header.paragraphs[0]
     header.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = header.add_run("武汉纺织大学《时尚智能》课程论文  ·  FashionLens")
@@ -137,15 +148,17 @@ def para(document, text, *, indent=True, align=WD_ALIGN_PARAGRAPH.JUSTIFY, bold_
 
 
 def heading(document, text):
-    return document.add_heading(text, level=1)
+    level = 2 if re.match(r"^\d+\.\d+\s", text) else 1
+    return document.add_heading(text, level=level)
 
 
-def caption(document, text):
+def caption(document, text, keep_with_next=False):
     paragraph = document.add_paragraph()
     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     paragraph.paragraph_format.first_line_indent = Pt(0)
     paragraph.paragraph_format.space_before = Pt(3)
     paragraph.paragraph_format.space_after = Pt(8)
+    paragraph.paragraph_format.keep_with_next = keep_with_next
     run = paragraph.add_run(text)
     set_run_font(run, "宋体", 10.5, color="4B5563")
 
@@ -160,6 +173,7 @@ def picture(document, relative_path, caption_text, width_cm=15.2):
 
 
 def results_table(document, items):
+    caption(document, "表1  五张示例图的真实推理结果（CPU，置信度阈值0.55）", keep_with_next=True)
     table = document.add_table(rows=1, cols=6)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
@@ -208,7 +222,9 @@ def results_table(document, items):
                 WD_ALIGN_PARAGRAPH.LEFT if index == 1 else WD_ALIGN_PARAGRAPH.CENTER
             )
             set_run_font(paragraph.add_run(value), "宋体", 8.5)
-    caption(document, "表1  五张示例图的真实推理结果（CPU，置信度阈值0.55）")
+    for row in table.rows:
+        row_properties = row._tr.get_or_add_trPr()
+        row_properties.append(OxmlElement("w:cantSplit"))
 
 
 def target_text(item):
@@ -224,6 +240,10 @@ def build():
     items = manifest["items"]
     if len(items) != 5:
         raise ValueError(f"Expected five evaluated images, found {len(items)}")
+    verification = json.loads(
+        (ROOT / "results" / "verification.json").read_text(encoding="utf-8")
+    )
+    tests_passed = int(verification["unit_tests"]["passed"])
     document = Document()
     configure_document(document)
     core = document.core_properties
@@ -271,12 +291,20 @@ def build():
     heading(document, "摘要")
     avg_det = sum(item["detection_ms"] for item in items) / len(items)
     avg_seg = sum(item["segmentation_ms"] for item in items) / len(items)
+    first_main_score = items[0]["detections"][0]["score"]
+    first_edge_score = items[0]["detections"][1]["score"]
+    second_person_score = items[1]["detections"][0]["score"]
+    outdoor_person_score = items[3]["detections"][0]["score"]
+    menswear_scores = {
+        entry["label"]: entry["score"] for entry in items[4]["detections"]
+    }
+    first_roi_coverage = items[0]["roi_coverage"] * 100
     abstract = (
         "针对时尚图像课程演示中“看得见目标、说得清依据、能够重复运行”的需要，本文设计并实现了"
         " FashionLens 预训练视觉演示系统。系统分别调用 torchvision 提供的 Faster R-CNN（ResNet-50+FPN）"
         " 与 DeepLabV3（ResNet-50），前者定位人物、背包、雨伞、手提包、领带和行李箱，后者给出逐像素的通用"
         "语义类别；随后以检测框并集构成感兴趣区域，将区域外的语义掩码置为背景，并输出包含原图、检测、"
-        "语义预测和融合结果的四联图。本文说明了教材示例中的通用预训练模型与专用服装解析之间的差别，"
+        "语义预测和 ROI 约束可视化结果的四联图。本文说明了教材示例中的通用预训练模型与专用服装解析之间的差别，"
         f"记录了五张公开授权时尚图像在 CPU 上的真实推理：平均检测耗时 {avg_det:.1f} ms，平均分割耗时"
         f" {avg_seg:.1f} ms。结果表明，该流程能够形成直观、可解释且可复现的课程演示，但通用权重不能替代"
         "细粒度服装类别标注和专用模型训练。全部代码、依赖、示例输入、实际输出和开发记录均保存在公开仓库。"
@@ -298,8 +326,8 @@ def build():
         "课程要求以预训练 Faster R-CNN 和 DeepLabV3 组成可运行系统。若只展示模型名称或静态截图，容易出现两个问题："
         "一是把通用 COCO 类别误写成衬衫、裤子等专用服装类；二是把两个独立预测简单叠在一起，却无法说明检测结果如何"
         "影响分割展示。本文选题“FashionLens：基于预训练模型的时尚图像目标检测与语义分割演示系统”正是围绕这两个"
-        "问题展开：保留课程推荐的模型与低门槛演示方式，同时明确模型边界，并增加“检测区域约束语义掩码”的可解释融合"
-        "环节。本文的主要工作包括：实现一套命令行可复现流程；建立十项不依赖权重下载的单元测试；使用五张有明确"
+        "问题展开：保留课程推荐的模型与低门槛演示方式，同时明确模型边界，并增加“检测框并集限制掩码显示范围”的"
+        f"输出后处理环节。本文的主要工作包括：实现一套命令行可复现流程；建立 {tests_passed} 项不依赖权重下载的单元测试；使用五张有明确"
         "开放许可的时尚图片生成真实结果；从检测、分割、速度、遮挡与类别边界等方面分析系统表现。"
     )
 
@@ -357,7 +385,8 @@ def build():
         "结果拼接成新的训练模型，而是在输出层建立约束：检测器先提出与时尚主体有关的高置信度区域，分割器只在框并集"
         "内显示非背景类别。该设计有清楚的因果解释，能够减少远处背景的彩色伪影，也保留了原始语义预测作为对照。"
         "它的局限同样明确：如果检测器漏掉某个人或手提包，对应区域会被约束为背景；如果框过大，框内原本属于背景"
-        "的误分割仍可能出现。因此融合提升的是任务聚焦与解释清晰度，而不是新增训练类别或保证像素精度。"
+        "的误分割仍可能出现。因此该输出后处理改善的是任务聚焦与解释清晰度，并不新增训练类别、提高模型精度或改变"
+        "原始 logits。"
     )
 
     heading(document, "3 系统实现")
@@ -380,6 +409,10 @@ def build():
         " RGB；为控制 CPU 内存与延时，最长边超过上限时按等比缩放，本次把最长边限制为 960 像素。脚本自动选择 CUDA"
         " 或 CPU，也可显式指定设备。本文最终实验使用仓库虚拟环境中的 CPU 版 PyTorch 2.16.0 与 torchvision"
         " 0.29.2；机器虽配有 GPU，但论文只报告这次 CPU 构建的可复现实验，不把其他硬件结果混入计时。"
+        "计时范围方面，检测耗时从调用 Faster R-CNN 开始，到原始检测输出复制回 CPU 并完成设备同步为止；"
+        "分割耗时从调用 DeepLabV3 开始，包含 logits 双线性恢复到原图尺寸、逐像素 argmax、uint8 转换和回传 CPU，"
+        "并同样完成设备同步。两项都不包含官方输入 transforms、目标过滤、嵌套框抑制、ROI 构造和 PNG 渲染，"
+        "因此本文只把它们分别称为检测阶段与分割阶段耗时，不称为端到端总延时。"
     )
     heading(document, "3.3 检测过滤、ROI 构造与掩码约束")
     para(
@@ -395,13 +428,13 @@ def build():
     heading(document, "3.4 可视化、命令行与测试")
     para(
         document,
-        "可视化模块使用固定色板生成输入图、检测图、原始语义预测图和 ROI 约束融合图四个面板。检测框标签同时显示"
+        "可视化模块使用固定色板生成输入图、检测图、原始语义预测图和 ROI 约束可视化图四个面板。检测框标签同时显示"
         "英文类别与两位小数置信度；掩码只给非背景像素着色，避免把整幅图覆盖成单一底色。命令行支持单图或目录，"
         "参数包括输出目录、设备、检测阈值、掩码透明度和最长边；每张输出图对应的记录写入 manifest.json，便于论文、"
         " PPT 和 README 使用同一份事实源。仓库把纯数组处理与模型加载分离，测试覆盖类别过滤、ROI 裁剪与并集、区域"
         "外归零、嵌套框抑制、权重自带变换、颜色映射、等比缩放、元数据缺项报错和 PNG 渲染。首轮测试暴露过滤函数"
         "曾把完整类别表当成允许标签表；首次真实推理又暴露输入缩放与归一化缺失；目视结果后还修正了嵌套重复框。"
-        "最终十项测试全部通过。"
+        f"最终 {tests_passed} 项默认单元测试全部通过。"
     )
 
     heading(document, "4 演示结果与分析")
@@ -425,18 +458,20 @@ def build():
     profile_notes = [
         "图2至图4分别选取秀场、包袋街头造型与男装领带造型作为代表。选择依据是造型风格、人物占幅与可能出现的"
         "配件类别不同，而不是只保留效果最好的样本。每个面板中，第三列展示未约束的完整语义预测，第四列展示经检测框"
-        "并集限制后的融合结果，因此可以直接看出 ROI 对背景伪彩的抑制。"
+        "并集限制后的约束可视化结果，因此可以直接看出 ROI 约束对背景伪彩的抑制。该步骤只改变显示范围，"
+        "不改变原始 logits，也不代表模型精度发生变化。"
     ]
     para(document, profile_notes[0])
-    picture(document, "results/01_runway_chromat_janine_fashionlens.png", "图2  秀场全身造型：检测框与人物掩码的 ROI 约束融合", 14.8)
+    picture(document, "results/01_runway_chromat_janine_fashionlens.png", "图2  秀场全身造型：检测框与人物掩码的 ROI 约束可视化", 14.8)
     picture(document, "results/04_street_outfit_bag_fashionlens.png", "图3  户外裙装与包袋造型：相近颜色和随身物件下的演示结果", 14.8)
     picture(document, "results/05_menswear_suit_tie_fashionlens.png", "图4  男装西装与领带造型：人物及服装配件的类别边界", 14.8)
     para(
         document,
-        f"图2对应第一张秀场图。检测结果为 {target_text(items[0])}：主人物获得 1.00 的高分，右侧边缘另一位只露出"
-        "局部的人物获得 0.93，两者不是包含关系，因此都被保留。ROI 覆盖 89.4%，说明主框已经占据大部分画面；"
+        f"图2对应第一张秀场图。检测结果为 {target_text(items[0])}：主人物获得 {first_main_score:.2f} 的高分，"
+        f"右侧边缘另一位只露出局部的人物获得 {first_edge_score:.2f}，两者不是包含关系，因此都被保留。"
+        f"ROI 覆盖 {first_roi_coverage:.1f}%，说明主框已经占据大部分画面；"
         "框内语义除 person 外还出现 tvmonitor，反映现场显示屏被误分到人物框内。该例说明 ROI 能排除框外伪彩，"
-        "却不能修正大框内部的分割错误。第二张秀场图原先同时保留全身框与上身嵌套框，应用包含率规则后只保留 0.99"
+        f"却不能修正大框内部的分割错误。第二张秀场图原先同时保留全身框与上身嵌套框，应用包含率规则后只保留 {second_person_score:.2f}"
         "的全身框；ROI 内仍出现 tvmonitor，提示舞台屏幕是此类秀场图的稳定干扰源。两张合计表明，高置信度定位与"
         "正确像素类别需要分别检查。",
     )
@@ -458,9 +493,10 @@ def build():
     heading(document, "4.3 结果解释：哪些结论可以成立")
     para(
         document,
-        "第一，系统完成了端到端复核链路。原始图片、类别与置信度、ROI 面积、像素类别和约束掩码均可从图像和 JSON"
+        "第一，系统形成了完整的复核链路。原始图片、类别与置信度、ROI 面积、像素类别和约束掩码均可从图像和 JSON"
         "相互核对，答辩时能区分模型真实输出与界面装饰。第二，通用检测器对不同摄影条件下的人物主体给出可读粗定位，"
-        "并在男装示例中以 1.00 的置信度保留 tie，形成除 person 之外的配饰线索；不过某个配件未被保留只能说明该权重、"
+        f"并在男装示例中以 {menswear_scores['tie']:.2f} 的置信度保留 tie，形成除 person 之外的配饰线索；"
+        "不过某个配件未被保留只能说明该权重、"
         "阈值与视角下没有足够强的输出，不能据此断言图片中不存在该物件。第三，ROI 约束使颜色只出现在检测框内，"
         "能够把观众注意力集中到人物或配件，并保留原始分割面板作为对照，这比单独叠加两个静态度假截图更能说明模型"
         "之间的关系。"
@@ -498,7 +534,7 @@ def build():
         document,
         "本文围绕课程第3章的目标检测与服装解析，完成了 FashionLens 的设计、实现与公开交付。系统以 Faster R-CNN"
         " 给出人物与配件定位，以 DeepLabV3 给出通用像素类别，再通过检测框并集约束掩码显示区域，形成可复核的四联"
-        "图与结构化清单。五张公开授权图片的真实 CPU 推理验证了流程能够运行，十项单元测试验证了关键数据处理与渲染"
+        f"图与结构化清单。五张公开授权图片的真实 CPU 推理验证了流程能够运行，{tests_passed} 项单元测试验证了关键数据处理与渲染"
         "行为，Git 历史则保存了从工作区边界、代码修正、输入许可以到实测结果的开发顺序。本文同时强调，通用预训练"
         "权重只能支撑粗粒度演示，不能冒充专用服装解析；未来需要在真实服装标注数据、细粒度模型和量化评价上继续"
         "工作。"
