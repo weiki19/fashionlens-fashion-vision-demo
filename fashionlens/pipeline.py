@@ -9,7 +9,8 @@ from typing import Any
 import numpy as np
 import torch
 from PIL import Image
-from torchvision.transforms.functional import pil_to_tensor
+import torchvision.transforms.functional as tv_functional
+from torchvision.transforms import InterpolationMode
 
 from .core import (
     constrain_mask,
@@ -60,13 +61,21 @@ def infer_image(
     """Infer on an RGB PIL image without modifying model weights."""
 
     image = image.convert("RGB")
-    tensor = pil_to_tensor(image).float().unsqueeze(0).to(models.device)
+    # Applying the transforms attached to each official weight enum is
+    # essential: detection expects scaled [0, 1] tensors, while DeepLabV3
+    # additionally expects ImageNet normalization and its documented resize.
+    detection_input = (
+        models.detection_transform(image).unsqueeze(0).to(models.device)
+    )
+    segmentation_input = (
+        models.segmentation_transform(image).unsqueeze(0).to(models.device)
+    )
     label_map = detection_name_to_id(models.detection_categories)
     allowed_indices = {label_map[name] for name in supported_labels}
 
     with torch.inference_mode():
         start = time.perf_counter()
-        raw_detection = models.detector(tensor)[0]
+        raw_detection = models.detector(detection_input)[0]
         if models.device.type == "cuda":
             torch.cuda.synchronize(models.device)
         detection_ms = (time.perf_counter() - start) * 1000.0
@@ -78,7 +87,13 @@ def infer_image(
         boxes, scores, label_ids = boxes[allowed], scores[allowed], label_ids[allowed]
 
         start = time.perf_counter()
-        logits = models.segmenter(tensor)["out"][0]
+        logits = models.segmenter(segmentation_input)["out"][0]
+        logits = tv_functional.resize(
+            logits.unsqueeze(0),
+            size=[image.height, image.width],
+            interpolation=InterpolationMode.BILINEAR,
+            antialias=True,
+        )[0]
         semantic_mask = logits.argmax(dim=0).to(torch.uint8).cpu().numpy()
         if models.device.type == "cuda":
             torch.cuda.synchronize(models.device)

@@ -21,6 +21,8 @@ class ModelBundle:
 
     detector: torch.nn.Module
     segmenter: torch.nn.Module
+    detection_transform: torch.nn.Module
+    segmentation_transform: torch.nn.Module
     device: torch.device
     detection_categories: tuple[str, ...]
     segmentation_categories: tuple[str, ...]
@@ -63,6 +65,8 @@ def load_models(device: str | torch.device = "auto") -> ModelBundle:
     return ModelBundle(
         detector=detector,
         segmenter=segmenter,
+        detection_transform=detection_weights.transforms(),
+        segmentation_transform=segmentation_weights.transforms(),
         device=resolved,
         detection_categories=tuple(detection_weights.meta["categories"]),
         segmentation_categories=tuple(segmentation_weights.meta["categories"]),
