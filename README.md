@@ -1,13 +1,122 @@
 # FashionLens
 
-FashionLens 是一个面向时尚图像的课程演示项目：使用预训练的 Faster R-CNN 定位人物与配饰，并使用预训练的 DeepLabV3 生成语义分割结果，再将两者叠加为可解释的可视化输出。
+**基于预训练模型的时尚图像目标检测与语义分割演示系统**
 
-> 当前仓库正在按开发里程碑建设。后续提交将依次加入可运行的推理代码、测试、演示图片与结果、实验记录、课程论文和答辩材料。
+FashionLens 是《时尚智能》课程项目。它使用 torchvision 提供的预训练
+Faster R-CNN 定位人物与配件，使用 DeepLabV3 生成逐像素语义预测，再用
+检测框并集约束掩码显示范围，输出可复核的四联图与结构化运行清单。
 
-## 项目边界
+![FashionLens 在男装西装与领带图片上的真实输出](results/05_menswear_suit_tie_fashionlens.png)
 
-本项目使用通用预训练权重完成演示，不重新训练专用服装解析模型。通用权重能识别人、手袋、领带等粗粒度类别，但不能可靠区分衬衫、外套、裤子等细粒度服饰；论文和演示中将明确报告这一限制。
+## 能力与边界
 
-## 开发记录
+- Faster R-CNN 使用 ResNet-50 + FPN 的 COCO 权重，保留 `person`、
+  `backpack`、`umbrella`、`handbag`、`tie`、`suitcase` 六类。
+- DeepLabV3 使用 ResNet-50 的通用权重，给出 21 类逐像素预测。
+- 两个模型分别执行；程序以保留检测框的并集构成 ROI，将 ROI 外掩码置零。
+- **这不是专用服装解析器。** 通用 DeepLabV3 权重没有衬衫、外套、裤子、
+  裙子等细粒度服装类别；本仓库不把 `person` 掩码改名为服装解析结果。
+- 男装示例检出了 `person` 与 `tie`，但分割掩码仍只有 `person`。论文将
+  这一现象作为“检测框与像素类别不等价”的直接证据。
 
-开发过程通过独立提交和 `docs/development-log.md` 持续记录。原始课程要求、模板、课程 PPT 和本地选题工作底稿不进入公开仓库。
+## 仓库内容
+
+| 路径 | 内容 |
+| --- | --- |
+| `fashionlens/` | 模型加载、预处理、过滤、ROI 约束、渲染与命令行实现 |
+| `tests/` | 10 项测试：数据处理、官方 transforms、可视化 |
+| `examples/` | 5 张开放授权输入图及逐图许可说明 |
+| `results/` | 5 张真实输出四联图与 `manifest.json` |
+| `docs/architecture.md` | 系统流程、设计决策与能力边界 |
+| `docs/development-log.md` | 按提交顺序记录开发与修正过程 |
+| `scripts/` | 架构图、Word 论文、答辩 PPT 的可复现构建脚本 |
+| `deliverables/` | 已逐页渲染检查的 Word 论文与 PPT 答辩稿 |
+
+## 环境
+
+本项目在 Windows、Python 3.12、CPU 版 PyTorch 2.16.0 与 torchvision
+0.29.2 上完成实际运行。支持 CUDA 的安装可直接使用 `--device cuda`。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+首次推理会从 PyTorch 官方地址下载两组权重。权重不会进入 Git，仓库也不
+包含课程要求原文、课程 PPT、本地选题底稿或任何图书馆访问链接。
+
+## 使用
+
+处理目录：
+
+```powershell
+python -m fashionlens.cli --input examples --output results --device auto
+```
+
+处理单张图片：
+
+```powershell
+python -m fashionlens.cli --input examples\05_menswear_suit_tie.jpg `
+  --output my-results --device auto --det-threshold 0.55 --mask-alpha 0.48
+```
+
+每张 PNG 包含四个面板：
+
+1. 输入原图；
+2. Faster R-CNN 检测框与置信度；
+3. DeepLabV3 未加约束的通用语义预测；
+4. ROI 约束后的掩码与检测框融合结果。
+
+`results/manifest.json` 记录模型权重 URL、设备、检测框、ROI 覆盖率、
+ROI 内类别和两阶段耗时。
+
+## 已验证结果
+
+最终运行配置为 CPU、最长边 960 px、检测阈值 0.55、掩码透明度 0.48。
+
+| 图像 | 保留的检测 | ROI 内语义类别 | 检测 / ms | 分割 / ms |
+| --- | --- | --- | ---: | ---: |
+| 秀场造型 1 | person 1.00；person 0.93 | person、tvmonitor | 1185 | 1956 |
+| 秀场造型 2 | person 0.99 | person、tvmonitor | 1270 | 1170 |
+| 室内造型 | person 1.00 | person、sofa | 1196 | 1124 |
+| 户外裙装 | person 0.99 | person | 1385 | 1583 |
+| 男装西装 | person 1.00；tie 1.00 | person | 1254 | 1298 |
+
+五张图的平均检测耗时为 1257.9 ms，平均分割耗时为 1426.3 ms。耗时只
+描述当次 CPU 运行，不是服装数据集精度，也不是跨硬件性能结论。
+
+## 测试
+
+```powershell
+python -m pytest
+```
+
+最终结果为 `10 passed`。开发中实际发现并修正了类别过滤、权重预处理与
+同类别嵌套重复框三个问题，过程见 `docs/development-log.md` 和 Git 历史。
+
+## 课程交付
+
+- `deliverables/FashionLens_课程论文.docx`：13 页；正文段落中统计到
+  5286 个汉字；包含摘要、关键词、6 个正文部分、6 条经知网详情页核验
+  的参考文献、真实结果表与 3 组代表性四联图。
+- `deliverables/FashionLens_答辩.pptx`：10 页、16:9；含可编辑文字与
+  原生数据表；已通过 Artifact Tool 校验并用 PowerPoint 重新打开。
+- 公开仓库：<https://github.com/weiki19/fashionlens-fashion-vision-demo>
+
+重新生成材料：
+
+```powershell
+# 架构图与 Word（需要本地 python-docx、matplotlib；PPT 需要仓库所用
+# OpenAI primary runtime 的 Artifact Tool Node 环境）
+python scripts\build_architecture.py
+python scripts\build_paper.py
+node scripts\build_slides.mjs
+```
+
+## 示例图许可
+
+软件采用 MIT License。`examples/` 中的第三方照片继续遵循各自许可证，
+作者、原始 Wikimedia Commons 页面与许可链接见
+[`examples/ATTRIBUTION.md`](examples/ATTRIBUTION.md)。由此生成的结果图
+属于相应照片的改编，不因软件 MIT License 而改变其许可。
