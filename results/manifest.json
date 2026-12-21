@@ -1,7 +1,7 @@
 {
   "run": {
     "schema_version": 2,
-    "started_at_utc": "2026-12-21T09:46:51.283659+00:00",
+    "started_at_utc": "2026-12-21T10:13:26.149284+00:00",
     "arguments": {
       "input": "examples",
       "output": "results",
@@ -22,7 +22,7 @@
       "pytest": "9.2.0"
     },
     "git": {
-      "commit": "03f646a8cc3c00fbac2b008d4945696e28f21915",
+      "commit": "46c7fa9280df57942fc40e1eb02a1b52d41e983a",
       "dirty": false
     },
     "timing_scope": {
@@ -31,8 +31,8 @@
       "render_ms": "Matplotlib rendering and PNG write through render_panel.",
       "total_run_ms": "Wall time from CLI start through manifest generation."
     },
-    "finished_at_utc": "2026-12-21T09:47:09.215465+00:00",
-    "total_run_ms": 17932.34
+    "finished_at_utc": "2026-12-21T10:13:44.450282+00:00",
+    "total_run_ms": 18300.29
   },
   "models": {
     "device": "cpu",
@@ -75,15 +75,15 @@
           ]
         }
       ],
-      "detection_ms": 1184.79,
-      "segmentation_ms": 1897.88,
+      "detection_ms": 1354.83,
+      "segmentation_ms": 1975.32,
       "roi_coverage": 0.89435,
       "segmented_pixels_in_roi": 159377,
       "detected_semantic_classes": [
         "person",
         "tvmonitor"
       ],
-      "render_ms": 501.11
+      "render_ms": 528.25
     },
     {
       "input": "02_runway_chromat_leyna.jpg",
@@ -104,15 +104,15 @@
           ]
         }
       ],
-      "detection_ms": 1214.3,
-      "segmentation_ms": 1142.01,
+      "detection_ms": 1264.58,
+      "segmentation_ms": 1162.08,
       "roi_coverage": 0.678313,
       "segmented_pixels_in_roi": 155549,
       "detected_semantic_classes": [
         "person",
         "tvmonitor"
       ],
-      "render_ms": 544.86
+      "render_ms": 591.53
     },
     {
       "input": "03_street_style_2023.jpg",
@@ -133,15 +133,15 @@
           ]
         }
       ],
-      "detection_ms": 1233.42,
-      "segmentation_ms": 1145.77,
+      "detection_ms": 1287.66,
+      "segmentation_ms": 1169.1,
       "roi_coverage": 0.430466,
       "segmented_pixels_in_roi": 155578,
       "detected_semantic_classes": [
         "person",
         "sofa"
       ],
-      "render_ms": 718.8
+      "render_ms": 709.16
     },
     {
       "input": "04_street_outfit_bag.jpg",
@@ -162,14 +162,14 @@
           ]
         }
       ],
-      "detection_ms": 1439.6,
-      "segmentation_ms": 1615.08,
+      "detection_ms": 1415.81,
+      "segmentation_ms": 1597.06,
       "roi_coverage": 0.73304,
       "segmented_pixels_in_roi": 172086,
       "detected_semantic_classes": [
         "person"
       ],
-      "render_ms": 658.19
+      "render_ms": 660.82
     },
     {
       "input": "05_menswear_suit_tie.jpg",
@@ -200,14 +200,14 @@
           ]
         }
       ],
-      "detection_ms": 1410.94,
-      "segmentation_ms": 1300.82,
+      "detection_ms": 1289.08,
+      "segmentation_ms": 1327.53,
       "roi_coverage": 0.431662,
       "segmented_pixels_in_roi": 148228,
       "detected_semantic_classes": [
         "person"
       ],
-      "render_ms": 646.92
+      "render_ms": 579.4
     }
   ]
 }

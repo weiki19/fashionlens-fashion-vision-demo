@@ -83,13 +83,13 @@ ROI 内类别和两阶段耗时。
 
 | 图像 | 保留的检测 | ROI 内语义类别 | 检测 / ms | 分割 / ms |
 | --- | --- | --- | ---: | ---: |
-| 秀场造型 1 | person 1.00；person 0.93 | person、tvmonitor | 1185 | 1898 |
-| 秀场造型 2 | person 0.99 | person、tvmonitor | 1214 | 1142 |
-| 室内造型 | person 1.00 | person、sofa | 1233 | 1146 |
-| 户外裙装 | person 0.99 | person | 1440 | 1615 |
-| 男装西装 | person 1.00；tie 1.00 | person | 1411 | 1301 |
+| 秀场造型 1 | person 1.00；person 0.93 | person、tvmonitor | 1355 | 1975 |
+| 秀场造型 2 | person 0.99 | person、tvmonitor | 1265 | 1162 |
+| 室内造型 | person 1.00 | person、sofa | 1288 | 1169 |
+| 户外裙装 | person 0.99 | person | 1416 | 1597 |
+| 男装西装 | person 1.00；tie 1.00 | person | 1289 | 1328 |
 
-五张图的平均检测耗时为 1296.6 ms，平均分割耗时为 1420.3 ms。检测计时
+五张图的平均检测耗时为 1322.4 ms，平均分割耗时为 1446.2 ms。检测计时
 从模型前向开始，到原始输出同步并复制回 CPU 为止；分割另含 logits 恢复
 原图尺寸、argmax 和回传 CPU。两者都不含官方输入 transforms、目标过滤、
 ROI 构造和 PNG 渲染，因此不是端到端总延时，也不是数据集精度。
@@ -117,8 +117,9 @@ python scripts\verify_inference.py
 
 ## 课程交付
 
-- `deliverables/FashionLens_课程论文.docx`：正文段落中统计到
-  5462 个汉字；包含摘要、关键词、配套层级标题、6 条经知网详情页核验
+- `deliverables/FashionLens_课程论文.docx`：12 页；正文段落中统计到
+  5462 个汉字；中文正文为宋体五号、西文与数字为 Times New Roman，标题
+  统一黑色；包含摘要、关键词、配套层级标题、6 条经知网详情页核验
   的参考文献、真实结果表与 3 组代表性四联图。
 - `deliverables/FashionLens_答辩.pptx`：11 页、16:9；含可编辑文字与
   原生数据表；已通过 Artifact Tool 校验并用 PowerPoint 重新打开。

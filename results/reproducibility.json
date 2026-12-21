@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "compared_at_utc": "2026-12-21T09:50:15.157614+00:00",
+  "compared_at_utc": "2026-12-21T10:16:02.661259+00:00",
   "baseline": "results",
   "rerun": "work/repro-results",
   "passed": true,
@@ -10,40 +10,40 @@
     {
       "image": "01_runway_chromat_janine.jpg",
       "semantic_outputs_equal": true,
-      "baseline_png_sha256": "f329a66f9c9f0f66f187065377483bbc5e89e529255b893855a274f4d3155f6d",
-      "rerun_png_sha256": "f329a66f9c9f0f66f187065377483bbc5e89e529255b893855a274f4d3155f6d",
+      "baseline_png_sha256": "7392b58140424dbe9828615d32b30e8d685ed6340d2f4194930b1bc87856544b",
+      "rerun_png_sha256": "7392b58140424dbe9828615d32b30e8d685ed6340d2f4194930b1bc87856544b",
       "png_sha256_equal": true,
       "timings_changed": true
     },
     {
       "image": "02_runway_chromat_leyna.jpg",
       "semantic_outputs_equal": true,
-      "baseline_png_sha256": "97e81cd564940d0fd7735e5ccc1d48ebe308b3588b2620b708538da7f758c9be",
-      "rerun_png_sha256": "97e81cd564940d0fd7735e5ccc1d48ebe308b3588b2620b708538da7f758c9be",
+      "baseline_png_sha256": "ca81b7bc26e390065575c96279c09bff4ebd6bdba136ea3bcf3f0016376c8e24",
+      "rerun_png_sha256": "ca81b7bc26e390065575c96279c09bff4ebd6bdba136ea3bcf3f0016376c8e24",
       "png_sha256_equal": true,
       "timings_changed": true
     },
     {
       "image": "03_street_style_2023.jpg",
       "semantic_outputs_equal": true,
-      "baseline_png_sha256": "d21d0416819c2b67dc16614e61e8145dd62fbfda5fbf85b946d84c4524c74bf4",
-      "rerun_png_sha256": "d21d0416819c2b67dc16614e61e8145dd62fbfda5fbf85b946d84c4524c74bf4",
+      "baseline_png_sha256": "344806e700719b2630630574a2293955f5d9f426f397be69d90c13a81ba614db",
+      "rerun_png_sha256": "344806e700719b2630630574a2293955f5d9f426f397be69d90c13a81ba614db",
       "png_sha256_equal": true,
       "timings_changed": true
     },
     {
       "image": "04_street_outfit_bag.jpg",
       "semantic_outputs_equal": true,
-      "baseline_png_sha256": "708c6ea0477ad8da46ba5d6e973d03ba38e820f945e2545d405928f18b14b310",
-      "rerun_png_sha256": "708c6ea0477ad8da46ba5d6e973d03ba38e820f945e2545d405928f18b14b310",
+      "baseline_png_sha256": "1b2751310002d9fa0e2fc98e1272ab58dc8760193edb536307f6e31dbaf3cf2a",
+      "rerun_png_sha256": "1b2751310002d9fa0e2fc98e1272ab58dc8760193edb536307f6e31dbaf3cf2a",
       "png_sha256_equal": true,
       "timings_changed": true
     },
     {
       "image": "05_menswear_suit_tie.jpg",
       "semantic_outputs_equal": true,
-      "baseline_png_sha256": "73aa917e1f3e3ae0b8590711f2c081b15f9d4f381177028e9c8833dfed8f2796",
-      "rerun_png_sha256": "73aa917e1f3e3ae0b8590711f2c081b15f9d4f381177028e9c8833dfed8f2796",
+      "baseline_png_sha256": "1cdbc268c0c5d3f8770e28c7312e7d8f98da67ae11ec72aa867a068250b1e7f9",
+      "rerun_png_sha256": "1cdbc268c0c5d3f8770e28c7312e7d8f98da67ae11ec72aa867a068250b1e7f9",
       "png_sha256_equal": true,
       "timings_changed": true
     }

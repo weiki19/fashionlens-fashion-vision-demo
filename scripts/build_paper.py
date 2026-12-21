@@ -438,7 +438,8 @@ def build():
         "计时范围方面，检测耗时从调用 Faster R-CNN 开始，到原始检测输出复制回 CPU 并完成设备同步为止；"
         "分割耗时从调用 DeepLabV3 开始，包含 logits 双线性恢复到原图尺寸、逐像素 argmax、uint8 转换和回传 CPU，"
         "并同样完成设备同步。两项都不包含官方输入 transforms、目标过滤、嵌套框抑制、ROI 构造和 PNG 渲染，"
-        "因此本文只把它们分别称为检测阶段与分割阶段耗时，不称为端到端总延时。"
+        "因此本文只把它们分别称为检测阶段与分割阶段耗时，不称为端到端总延时。",
+        align=WD_ALIGN_PARAGRAPH.LEFT,
     )
     heading(document, "3.3 检测过滤、ROI 构造与掩码约束")
     para(
