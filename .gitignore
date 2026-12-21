@@ -18,6 +18,7 @@ models/
 # Generated build and render files
 build/
 dist/
+work/
 *.egg-info/
 *.log
 *.tmp
