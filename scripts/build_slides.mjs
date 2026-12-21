@@ -262,7 +262,7 @@ async function main() {
     });
     addText(slide, {
       name: "Subtitle",
-      text: "目标检测 × 逐像素分类 × ROI 约束融合",
+      text: "目标检测 × 逐像素分类 × ROI 约束可视化",
       x: 68, y: 420, w: 610, h: 42,
       size: "20pt", color: C.black,
     });
@@ -285,7 +285,7 @@ async function main() {
     const slide = baseSlide(presentation, {
       index: 2,
       title: "课题目标：把两个预训练模型整合成可运行的功能系统",
-      subtitle: "用户只需要给出图片，系统完成检测、分割、融合和结果保存",
+      subtitle: "用户只需要给出图片，系统完成检测、分割、ROI 约束可视化和结果保存",
     });
     await image(slide, "Input example", "examples/04_street_outfit_bag.jpg",
       { left: 66, top: 202, width: 250, height: 360 }, "contain",
@@ -296,7 +296,7 @@ async function main() {
     const functions = [
       ["01", "目标定位", "检测人物、包袋、领带等目标"],
       ["02", "像素分类", "DeepLabV3 对整张图逐像素预测"],
-      ["03", "ROI 约束显示", "只在检测框并集内显示非背景掩码"],
+      ["03", "ROI 后处理", "只在检测框并集内显示前景掩码"],
       ["04", "结果输出", "四联图 PNG + manifest.json"],
     ];
     functions.forEach((f, i) => {
@@ -486,7 +486,7 @@ async function main() {
       addText(slide, { name: `KPI ${i + 1} value`, text: k[0], x: 912, y: y + 10, w: 286, h: 34, size: "23pt", color: k[2], bold: true });
       addText(slide, { name: `KPI ${i + 1} label`, text: k[1], x: 912, y: y + 48, w: 286, h: 24, size: "13.5pt", color: C.muted });
     });
-    source(slide, "数据来源：results/manifest.json；耗时只描述本次 CPU 运行，不是服装数据集精度或跨硬件基准");
+    source(slide, "计时：检测=前向+同步/回传；分割另含logits恢复、argmax/回传；均不含transforms、过滤、ROI与渲染");
   }
 
   // 9. Case one: enlarged outdoor outfit and bag result.
@@ -496,7 +496,7 @@ async function main() {
       title: "案例一：包袋造型揭示人物掩码的类别边界",
       subtitle: `检测 person ${scoreOf(outdoor, "person").toFixed(2)}；ROI 掩码类别只有 person`,
     });
-    await image(slide, "Outdoor outfit case", outdoor.output,
+    await image(slide, "Outdoor outfit case", `results/${outdoor.output}`,
       { left: 42, top: 178, width: 720, height: 478 }, "contain",
       "户外裙装与包袋四联结果图");
     addText(slide, { name: "Case one detection heading", text: "检测分支", x: 808, y: 198, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
@@ -504,7 +504,7 @@ async function main() {
     addText(slide, { name: "Case one mask heading", text: "分割与 ROI 约束", x: 808, y: 328, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
     addText(slide, { name: "Case one mask body", text: "ROI 内非背景类别只有 person\n斜挎包与购物袋没有独立类别掩码\n部分包袋区域与人物同为 person 色", x: 808, y: 368, w: 390, h: 108, size: "16.5pt", color: C.ink });
     addText(slide, { name: "Case one implication heading", text: "功能解释", x: 808, y: 490, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
-    addText(slide, { name: "Case one implication body", text: "ROI 规则只约束显示范围，不能恢复检测器漏掉的包袋，也不能把人物掩码拆成包袋类别。", x: 808, y: 530, w: 390, h: 88, size: "16.5pt", color: C.ink });
+    addText(slide, { name: "Case one implication body", text: "ROI 规则只限制显示范围\n不能恢复检测器漏掉的包袋，也不能把人物掩码拆成包袋类别。", x: 808, y: 530, w: 390, h: 88, size: "16.5pt", color: C.ink });
     source(slide, `数据来源：results/manifest.json · ${outdoor.input} · 检测 ${outdoor.detection_ms.toFixed(1)} ms / 分割 ${outdoor.segmentation_ms.toFixed(1)} ms`);
   }
 
@@ -515,7 +515,7 @@ async function main() {
       title: "案例二：男装同时检出人物与领带，掩码仍只有人物级",
       subtitle: `检测 person ${scoreOf(menswear, "person").toFixed(2)} + tie ${scoreOf(menswear, "tie").toFixed(2)}；ROI 掩码类别只有 person`,
     });
-    await image(slide, "Menswear tie case", menswear.output,
+    await image(slide, "Menswear tie case", `results/${menswear.output}`,
       { left: 42, top: 178, width: 720, height: 478 }, "contain",
       "男装西装与领带四联结果图");
     addText(slide, { name: "Case two detection heading", text: "检测分支", x: 808, y: 198, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
@@ -523,7 +523,7 @@ async function main() {
     addText(slide, { name: "Case two mask heading", text: "像素分类结果", x: 808, y: 328, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
     addText(slide, { name: "Case two mask body", text: "DeepLabV3 只输出 person 掩码\n领带、西装与人体没有被拆成不同服装类别", x: 808, y: 368, w: 390, h: 76, size: "16.5pt", color: C.ink });
     addText(slide, { name: "Case two implication heading", text: "功能解释", x: 808, y: 468, w: 390, h: 32, size: "20pt", color: C.black, bold: true });
-    addText(slide, { name: "Case two implication body", text: "黄色 tie 框来自 Faster R-CNN，不是 DeepLabV3 的像素类别。该结果证明系统有配件检测能力，但不等于已完成衬衫、西装裤或领带的专用解析。", x: 808, y: 508, w: 390, h: 112, size: "16.5pt", color: C.ink });
+    addText(slide, { name: "Case two implication body", text: "黄色 tie 框来自 Faster R-CNN\n而非 DeepLabV3 像素类别。\n系统能检测部分配件，但尚未完成衬衫、西装裤或领带的专用解析。", x: 808, y: 508, w: 390, h: 112, size: "16pt", color: C.ink });
     source(slide, `数据来源：results/manifest.json · ${menswear.input} · 检测 ${menswear.detection_ms.toFixed(1)} ms / 分割 ${menswear.segmentation_ms.toFixed(1)} ms`);
   }
 

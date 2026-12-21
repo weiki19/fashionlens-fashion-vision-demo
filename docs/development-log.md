@@ -8,7 +8,7 @@ separate commit so the Git history preserves the order of work.
 | 01 Workspace and scope | Establish the repository boundary and exclude local course materials | Initial public repository with `.gitignore`, scope statement, and no requirement/template files |
 | 02 Inference engine | Implement pretrained models, filtering, ROI constraint, visualization, CLI, and tests | Initial suite exposed an overly broad category filter; corrected and extended during real-run review |
 | 03 Example inputs | Add five licensed fashion photographs and attribution | Image files, per-work license/source table, and visual contact-sheet review |
-| 04 Verified results | Run both official models on the final examples | Official transforms and nested-box suppression were added after real-run inspection; final `pytest`: 10 passed; five PNG panels and `manifest.json` generated |
+| 04 Verified results | Run both official models on the final examples | Official transforms and nested-box suppression were added after real-run inspection; current verification: 11 fast tests and the optional real-model smoke test passed; five PNG panels and `manifest.json` generated |
 | 05 Reproducible documentation | Explain installation, use, architecture, limitations, and test workflow | This log, architecture note, and a README that matches the saved results |
 | 06 Course deliverables | Produce the Word paper and 8–12 slide defense deck from verified results | Rendered and visually checked DOCX/PPTX stored in `deliverables/` |
 
