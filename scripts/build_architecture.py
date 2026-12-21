@@ -10,14 +10,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
+plt.rcParams["axes.unicode_minus"] = False
 
 COLORS = {
     "ink": "#000000",
-    "teal": "#008F8C",
-    "amber": "#F2A541",
+    "accent": "#7A4E00",
+    "warm": "#B36B00",
     "paper": "#F7F4EF",
     "white": "#FFFFFF",
-    "muted": "#5C6773",
+    "muted": "#555555",
 }
 
 
@@ -82,8 +84,8 @@ def main() -> None:
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    box(ax, 0.02, 0.42, 0.15, 0.18, "Fashion image", "RGB photograph\nor local folder", COLORS["ink"])
-    box(ax, 0.21, 0.42, 0.17, 0.18, "Preparation", "convert to RGB\nlimit long side", COLORS["ink"])
+    box(ax, 0.02, 0.42, 0.15, 0.18, "输入图片", "RGB 图像\n单张或目录", COLORS["ink"])
+    box(ax, 0.21, 0.42, 0.17, 0.18, "图像预处理", "转为 RGB\n限制最长边", COLORS["ink"])
     box(
         ax,
         0.45,
@@ -91,8 +93,8 @@ def main() -> None:
         0.23,
         0.18,
         "Faster R-CNN",
-        "ResNet-50 + FPN\nboxes, labels, scores",
-        COLORS["teal"],
+        "ResNet-50 + FPN\n框、类别、置信度",
+        COLORS["accent"],
     )
     box(
         ax,
@@ -101,8 +103,8 @@ def main() -> None:
         0.23,
         0.18,
         "DeepLabV3",
-        "ResNet-50 + ASPP\npixel class logits",
-        COLORS["amber"],
+        "ResNet-50 + ASPP\n逐像素类别得分",
+        COLORS["warm"],
     )
     box(
         ax,
@@ -110,9 +112,9 @@ def main() -> None:
         0.67,
         0.23,
         0.18,
-        "Target filter",
-        "score threshold 0.55\nsix fashion labels",
-        COLORS["teal"],
+        "目标过滤",
+        "阈值 0.55\n保留六个类别",
+        COLORS["accent"],
     )
     box(
         ax,
@@ -120,9 +122,9 @@ def main() -> None:
         0.08,
         0.23,
         0.18,
-        "Mask decode",
-        "argmax over classes\noriginal resolution",
-        COLORS["amber"],
+        "掩码解码",
+        "恢复原图尺寸\n逐像素 argmax",
+        COLORS["warm"],
     )
     box(
         ax,
@@ -130,8 +132,8 @@ def main() -> None:
         0.39,
         0.23,
         0.18,
-        "ROI constraint",
-        "union of kept boxes\nmask outside ROI = background",
+        "ROI 后处理",
+        "检测框并集形成 ROI\nROI 外统一置为背景",
         COLORS["ink"],
     )
     box(
@@ -140,24 +142,24 @@ def main() -> None:
         0.39,
         0.23,
         0.18,
-        "Visual report",
-        "four panels + JSON manifest\ninference time and class counts",
+        "可视化输出",
+        "四联图 + JSON 清单\n类别、像素与耗时",
         COLORS["ink"],
     )
 
     arrow(ax, (0.17, 0.51), (0.21, 0.51))
     arrow(ax, (0.38, 0.54), (0.45, 0.745))
     arrow(ax, (0.38, 0.48), (0.45, 0.185))
-    arrow(ax, (0.68, 0.76), (0.73, 0.76), COLORS["teal"])
-    arrow(ax, (0.68, 0.17), (0.73, 0.17), COLORS["amber"])
-    arrow(ax, (0.85, 0.67), (0.65, 0.57), COLORS["teal"], rad=-0.06)
-    arrow(ax, (0.85, 0.26), (0.65, 0.39), COLORS["amber"], rad=0.06)
+    arrow(ax, (0.68, 0.76), (0.73, 0.76), COLORS["accent"])
+    arrow(ax, (0.68, 0.17), (0.73, 0.17), COLORS["warm"])
+    arrow(ax, (0.85, 0.67), (0.65, 0.57), COLORS["accent"], rad=-0.06)
+    arrow(ax, (0.85, 0.26), (0.65, 0.39), COLORS["warm"], rad=0.06)
     arrow(ax, (0.68, 0.48), (0.73, 0.48))
 
     ax.text(
         0.02,
         0.94,
-        "FashionLens inference flow",
+        "FashionLens 系统流程",
         fontsize=20,
         fontweight="bold",
         color=COLORS["ink"],
@@ -166,7 +168,7 @@ def main() -> None:
     ax.text(
         0.02,
         0.89,
-        "Two independently pretrained models, one constrained and inspectable output",
+        "两个预训练模型独立推理；ROI 规则只约束掩码显示范围",
         fontsize=11,
         color=COLORS["muted"],
         ha="left",
@@ -174,7 +176,7 @@ def main() -> None:
     ax.text(
         0.98,
         0.035,
-        "Solid lines: data flow  ·  Colored branches: model roles",
+        "线条表示数据流；暖色区分检测分支与分割分支",
         fontsize=9,
         color=COLORS["muted"],
         ha="right",

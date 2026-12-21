@@ -31,13 +31,27 @@ REFERENCES = [
 ]
 
 
-def set_run_font(run, name="宋体", size=12, bold=False, color=None):
-    run.font.name = name
-    run._element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), name)
+def set_run_font(run, name="宋体", size=10.5, bold=False, color=None):
+    run.font.name = "Times New Roman"
+    r_fonts = run._element.get_or_add_rPr().rFonts
+    r_fonts.set(qn("w:ascii"), "Times New Roman")
+    r_fonts.set(qn("w:hAnsi"), "Times New Roman")
+    r_fonts.set(qn("w:eastAsia"), name)
+    for attribute in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+        r_fonts.attrib.pop(qn(f"w:{attribute}"), None)
     run.font.size = Pt(size)
     run.bold = bold
     if color:
         run.font.color.rgb = RGBColor.from_string(color)
+        color_element = run._element.get_or_add_rPr().find(qn("w:color"))
+        for attribute in ("themeColor", "themeTint", "themeShade"):
+            color_element.attrib.pop(qn(f"w:{attribute}"), None)
+
+
+def clear_theme_fonts(style):
+    r_fonts = style._element.rPr.rFonts
+    for attribute in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+        r_fonts.attrib.pop(qn(f"w:{attribute}"), None)
 
 
 def shade(cell, fill):
@@ -97,9 +111,10 @@ def configure_document(document):
     normal = document.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal._element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
-    normal.font.size = Pt(12)
+    clear_theme_fonts(normal)
+    normal.font.size = Pt(10.5)
     normal.paragraph_format.line_spacing = 1.5
-    normal.paragraph_format.first_line_indent = Pt(24)
+    normal.paragraph_format.first_line_indent = Pt(21)
     normal.paragraph_format.space_after = Pt(0)
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
@@ -109,6 +124,7 @@ def configure_document(document):
     heading.font.size = Pt(14)
     heading.font.bold = True
     heading.font.color.rgb = RGBColor(0, 0, 0)
+    clear_theme_fonts(heading)
     heading.paragraph_format.space_before = Pt(13)
     heading.paragraph_format.space_after = Pt(6)
     heading.paragraph_format.keep_with_next = True
@@ -120,6 +136,7 @@ def configure_document(document):
     subheading.font.size = Pt(13)
     subheading.font.bold = True
     subheading.font.color.rgb = RGBColor(0, 0, 0)
+    clear_theme_fonts(subheading)
     subheading.paragraph_format.space_before = Pt(8)
     subheading.paragraph_format.space_after = Pt(4)
     subheading.paragraph_format.keep_with_next = True
@@ -149,7 +166,16 @@ def para(document, text, *, indent=True, align=WD_ALIGN_PARAGRAPH.JUSTIFY, bold_
 
 def heading(document, text):
     level = 2 if re.match(r"^\d+\.\d+\s", text) else 1
-    return document.add_heading(text, level=level)
+    paragraph = document.add_heading(text, level=level)
+    for run in paragraph.runs:
+        set_run_font(
+            run,
+            "黑体",
+            14 if level == 1 else 13,
+            True,
+            "000000",
+        )
+    return paragraph
 
 
 def caption(document, text, keep_with_next=False):
