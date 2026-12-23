@@ -20,6 +20,7 @@ models/
 build/
 dist/
 work/
+demo_results/
 *.egg-info/
 *.log
 *.tmp

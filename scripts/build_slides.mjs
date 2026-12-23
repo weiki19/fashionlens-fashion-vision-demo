@@ -419,19 +419,21 @@ async function main() {
     source(slide, "实际实现：fashionlens/core.py、pipeline.py；测试：tests/test_core.py、test_visualization.py、test_model_preprocessing.py");
   }
 
-  // 8. Embedded real-output demonstration video placeholder.
+  // 8. Real desktop Demo screenshots.
   {
     const slide = baseSlide(presentation, {
       index: 8,
-      title: "实机演示：输入命令后自动生成检测、掩码与运行清单",
-      subtitle: "22 秒实机演示视频 · 画面来自本次真实运行清单与五张实际输出",
+      title: "桌面 Demo 实机运行：从加载模型到生成四联图",
+      subtitle: "以下为可操作桌面程序的真实屏幕截图，不是后期拼接的结果海报",
     });
-    addRect(slide, { name: "Demo video frame background", x: 64, y: 184, w: 720, h: 405, fill: C.code, line: C.black, radius: 12 });
-    addText(slide, { name: "Demo video placeholder", text: "FashionLens 实机演示\n\n点击放映后播放视频", x: 104, y: 318, w: 640, h: 110, size: "27pt", color: C.codeText, bold: true, align: "center" });
-    addText(slide, { name: "Demo steps heading", text: "视频展示内容", x: 832, y: 192, w: 350, h: 34, size: "22pt", color: C.black, bold: true });
-    addText(slide, { name: "Demo steps body", text: "01  执行命令行推理\n02  加载 Faster R-CNN 与 DeepLabV3\n03  依次处理 5 张图片\n04  显示检测结果与 ROI 语义掩码\n05  生成四联图和 manifest.json", x: 832, y: 246, w: 350, h: 238, size: "17pt", color: C.ink });
-    addText(slide, { name: "Demo boundary note", text: "视频无配音，答辩时由讲解人同步说明。演示重点是功能运行过程，不是剪辑出的静态海报。", x: 832, y: 514, w: 350, h: 92, size: "15.5pt", color: C.black, bold: true });
-    source(slide, "视频资产：docs/assets/FashionLens_demo.mp4；数据来源：results/manifest.json 与 results/*_fashionlens.png");
+    await image(slide, "Demo loading screenshot", "docs/assets/demo_gui_loading.png",
+      { left: 54, top: 184, width: 580, height: 393 }, "contain", "FashionLens桌面Demo加载模型时的真实截图");
+    await image(slide, "Demo result screenshot", "docs/assets/demo_gui_result.png",
+      { left: 646, top: 184, width: 580, height: 393 }, "contain", "FashionLens桌面Demo推理完成时的真实截图");
+    addText(slide, { name: "Demo loading caption", text: "① 真实加载 Faster R-CNN 与 DeepLabV3", x: 54, y: 584, w: 580, h: 32, size: "18pt", color: C.black, bold: true, align: "center" });
+    addText(slide, { name: "Demo result caption", text: "② 推理完成：生成四联图、目标、ROI 与耗时", x: 646, y: 584, w: 580, h: 32, size: "18pt", color: C.black, bold: true, align: "center" });
+    addText(slide, { name: "Demo screenshot note", text: "桌面程序真实运行：输入男装图片 → 加载预训练权重 → 前向推理 → 保存并显示实际输出", x: 70, y: 628, w: 1140, h: 32, size: "16pt", color: C.black, bold: true, align: "center" });
+    source(slide, "Demo脚本：scripts/demo_gui.py；截图资产：docs/assets/demo_gui_loading.png、demo_gui_result.png");
   }
 
   // 9. Functional results table

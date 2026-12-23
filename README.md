@@ -40,8 +40,9 @@ Faster R-CNN 定位人物与配件，使用 DeepLabV3 生成逐像素语义预�
 | `results/` | 5 张真实输出四联图与 `manifest.json` |
 | `docs/architecture.md` | 系统流程、设计决策与能力边界 |
 | `docs/development-log.md` | 按提交顺序记录开发与修正过程 |
-| `docs/assets/FashionLens_demo.mp4` | 由真实运行清单与输出图制作的 22 秒演示视频 |
-| `scripts/` | 架构图、演示视频、Word 论文、PPT 与视频嵌入脚本 |
+| `docs/assets/demo_gui_*.png` | 可操作桌面 Demo 加载模型与推理完成的真实屏幕截图 |
+| `scripts/demo_gui.py` | 可选图片、真实运行模型并显示四联图与运行指标的桌面 Demo |
+| `scripts/` | 架构图、桌面 Demo、Word 论文与 PPT 构建脚本 |
 | `deliverables/` | 已逐页渲染检查的 Word 论文与 PPT 答辩稿 |
 
 ## 环境
@@ -134,7 +135,7 @@ python scripts\verify_inference.py
   统一黑色；包含 11 条参考文献、训练数据与规模专节、真实结果表、缩小后的
   架构图与 3 组代表性四联图；论文不包含项目仓库地址。
 - `deliverables/FashionLens_答辩.pptx`：12 页、16:9；含训练说明页、
-  已嵌入并自动播放的 22 秒演示视频、GitHub 仓库与 README 实机截图、
+  可操作桌面 Demo 的加载与完成截图、GitHub 仓库与 README 实机截图、
   仓库地址、可编辑代码页和原生数据表。
 - 公开仓库：<https://github.com/weiki19/fashionlens-fashion-vision-demo>
 
@@ -145,10 +146,7 @@ python scripts\verify_inference.py
 # OpenAI primary runtime 的 Artifact Tool Node 环境）
 python scripts\build_architecture.py
 python scripts\build_paper.py
-python -m pip install -r requirements-video.txt
-python scripts\build_demo_video.py
 node scripts\build_slides.mjs
-.\scripts\embed_demo_video.ps1
 ```
 
 ## 示例图许可
