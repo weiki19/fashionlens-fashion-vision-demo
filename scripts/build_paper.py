@@ -28,6 +28,11 @@ REFERENCES = [
     "陈友三, 潘少芹, 马燕红. 基于Faster R-CNN模型的女西装领型识别[J]. 上海纺织科技, 2025, 53(8): 44-47. DOI: 10.16549/j.cnki.issn.1001-2044.2025.08.008.",
     "姜枫, 顾庆, 郝慧珍, 李娜, 郭延文, 陈道蓄. 基于内容的图像分割方法综述[J]. 软件学报, 2017, 28(1): 160-183. DOI: 10.13328/j.cnki.jos.005136.",
     "严毅, 邓超, 李琳, 朱凌坤, 叶彪. 深度学习背景下的图像语义分割方法综述[J]. 中国图象图形学报, 2023, 28(11): 3342-3362.",
+    "TorchVision maintainers. Faster R-CNN ResNet-50 FPN[EB/OL]. PyTorch Vision Documentation, 2026. https://pytorch.org/vision/stable/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn.html.",
+    "TorchVision maintainers. DeepLabV3 ResNet-50[EB/OL]. PyTorch Vision Documentation, 2026. https://pytorch.org/vision/stable/models/generated/torchvision.models.segmentation.deeplabv3_resnet50.html.",
+    "COCO Consortium. COCO: Common Objects in Context[EB/OL]. https://cocodataset.org/.",
+    "TorchVision maintainers. Object detection reference training scripts[EB/OL]. GitHub, 2026. https://github.com/pytorch/vision/tree/main/references/detection.",
+    "TorchVision maintainers. Semantic segmentation reference training scripts[EB/OL]. GitHub, 2026. https://github.com/pytorch/vision/tree/main/references/segmentation.",
 ]
 
 
@@ -199,7 +204,7 @@ def picture(document, relative_path, caption_text, width_cm=15.2):
 
 
 def results_table(document, items):
-    caption(document, "表1  五张示例图的真实推理结果（CPU，置信度阈值0.55）", keep_with_next=True)
+    caption(document, "表2  五张示例图的真实推理结果（CPU，置信度阈值0.55）", keep_with_next=True)
     table = document.add_table(rows=1, cols=6)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
@@ -253,6 +258,60 @@ def results_table(document, items):
         row_properties.append(OxmlElement("w:cantSplit"))
 
 
+def training_table(document):
+    caption(
+        document,
+        "表1  官方预训练数据、参考训练配方与本项目使用方式",
+        keep_with_next=True,
+    )
+    table = document.add_table(rows=1, cols=5)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    widths = [Cm(2.1), Cm(3.0), Cm(2.2), Cm(4.0), Cm(2.9)]
+    headers = ["模型/权重", "训练数据", "任务与类别", "官方参考训练规模", "本项目"]
+    for index, (cell, label) in enumerate(zip(table.rows[0].cells, headers, strict=True)):
+        shade(cell, "000000")
+        cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        cell.width = widths[index]
+        set_cell_margins(cell)
+        paragraph = cell.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.paragraph_format.first_line_indent = Pt(0)
+        set_run_font(paragraph.add_run(label), "宋体", 9, True, "FFFFFF")
+    rows = [
+        [
+            "Faster R-CNN\nResNet-50+FPN\nCOCO_V1",
+            "COCO 2017 train\n约11.8万张图\n约86万实例标注",
+            "80类通用目标检测\n含person、handbag、tie等",
+            "8×V100；26 epoch\nImageNet ResNet-50初始化\n第16、22轮调整学习率",
+            "仅加载官方权重\n不训练、不微调\n5张演示图只做推理",
+        ],
+        [
+            "DeepLabV3\nResNet-50\nCOCO_WITH_VOC_LABELS_V1",
+            "COCO train2017分割标注\n映射为VOC兼容标签",
+            "21类语义分割\n含背景与person",
+            "8×V100；4图/卡\n脚本默认30 epoch\n初始学习率0.02",
+            "仅加载官方权重\n不训练、不微调\n无自建服装掩码训练集",
+        ],
+    ]
+    for row_index, values in enumerate(rows):
+        cells = table.add_row().cells
+        if row_index:
+            for cell in cells:
+                shade(cell, "F6F6F6")
+        for index, (cell, value) in enumerate(zip(cells, values, strict=True)):
+            cell.width = widths[index]
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            set_cell_margins(cell)
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.first_line_indent = Pt(0)
+            paragraph.paragraph_format.line_spacing = 1.15
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            set_run_font(paragraph.add_run(value), "宋体", 8.3)
+    for row in table.rows:
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+
+
 def target_text(item):
     if not item["detections"]:
         return "没有检出达到阈值的目标"
@@ -297,7 +356,7 @@ def build():
     set_run_font(p.add_run(TITLE), "黑体", 18, True, "000000")
     for _ in range(5):
         document.add_paragraph()
-    for line in ("学生姓名：栾志伟", "课程名称：时尚智能", "完成日期：2026年12月21日", "项目仓库：github.com/weiki19/fashionlens-fashion-vision-demo"):
+    for line in ("学生姓名：栾志伟", "课程名称：时尚智能", "完成日期：2026年12月21日"):
         p = document.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.first_line_indent = Pt(0)
@@ -333,7 +392,9 @@ def build():
         "语义预测和 ROI 约束可视化结果的四联图。本文说明了教材示例中的通用预训练模型与专用服装解析之间的差别，"
         f"记录了五张公开授权时尚图像在 CPU 上的真实推理：平均检测耗时 {avg_det:.1f} ms，平均分割耗时"
         f" {avg_seg:.1f} ms。结果表明，该流程能够形成直观、可解释且可复现的课程演示，但通用权重不能替代"
-        "细粒度服装类别标注和专用模型训练。全部代码、依赖、示例输入、实际输出和开发记录均保存在公开仓库。"
+        "细粒度服装类别标注和专用模型训练。本文同时交代官方模型的 COCO 预训练来源与参考训练规模，并明确本项目"
+        "没有使用五张演示图进行反向传播或微调。除静态结果外，还制作了由真实运行清单和输出图驱动的 22 秒演示视频。"
+        "全部代码、锁定依赖、示例输入、实际输出和开发记录均保存在公开仓库。"
     )
     para(document, abstract)
     para(document, "关键词：时尚智能；目标检测；语义分割；Faster R-CNN；DeepLabV3", indent=False, bold_lead="关键词：")
@@ -356,6 +417,21 @@ def build():
         f"输出后处理环节。本文的主要工作包括：实现一套命令行可复现流程；建立 {tests_passed} 项不依赖权重下载的单元测试；使用五张有明确"
         "开放许可的时尚图片生成真实结果；从检测、分割、速度、遮挡与类别边界等方面分析系统表现。"
     )
+    para(
+        document,
+        "需要首先区分“训练模型”和“使用预训练模型构建系统”这两类工作。前者需要采集并标注数据、划分训练集与验证集、"
+        "定义损失函数，并通过反向传播反复更新网络参数；后者直接加载已经训练好的权重，在本地完成输入预处理、前向推理、"
+        "结果过滤、可视化与文件保存。本课程项目属于第二类。仓库中的代码没有调用 backward，也没有定义优化器或保存微调"
+        "后的权重；五张示例图片只作为推理输入和误差分析对象，而不是模型训练样本。把这一点写清楚，可以避免把官方模型的"
+        "预训练规模误认为本项目的实验规模，也可以防止把推理系统包装成已经完成专用服装模型训练的研究。"
+    )
+    para(
+        document,
+        "从工程角度看，一个负责的预训练模型演示至少应回答四个问题：模型来自哪里，训练数据是什么，项目自己完成了哪些"
+        "处理，以及输出在什么条件下可信。FashionLens 因而不仅保存模型调用语句，还保存官方权重 URL、权重 SHA-256、"
+        "检测与分割类别数、五张图片的检测框与置信度、ROI 覆盖率、掩码类别、像素统计以及分阶段耗时。论文进一步说明官方"
+        "参考训练配方和本项目零训练的事实，使读者能够区分“模型继承的能力”“工程代码新增的功能”和“尚未验证的精度”。"
+    )
 
     heading(document, "2 相关技术介绍")
     heading(document, "2.1 时尚检测与服装解析的任务边界")
@@ -367,6 +443,14 @@ def build():
         "遮挡都会增加难度[1]。本系统使用通用 Detection 与 Segmentation 权重，能够验证流程和课程原理，却没有用"
         " Fashionpedia、DeepFashion2 或自建服装掩码数据训练。因此本文严格使用“语义分割”描述 DeepLabV3 输出，"
         "并将细粒度服装解析列为局限和后续工作。"
+    )
+    para(
+        document,
+        "在时尚场景中，两类任务的评价单位也不同。目标检测通常依据预测框与真实框的交并比判断是否命中，并用平均精度"
+        "和平均精度均值汇总不同置信度下的表现；服装解析则要在像素层面比较预测标签与真实掩码，常用交并比、平均交并比"
+        "以及各类别的精确率和召回率。本文没有为五张演示图绘制真实边界框或服装掩码，因此只能报告模型原始输出和工程"
+        "运行情况，不能计算 mAP、IoU 或像素准确率。论文保留这些指标的名称，是为了说明它们应当如何定义，而不是把"
+        "模型自带置信度冒充数据集精度。"
     )
     heading(document, "2.2 Faster R-CNN 的两阶段检测原理")
     para(
@@ -386,6 +470,14 @@ def build():
         "可以检出 person、handbag、tie 等通用类别，却不能直接给出领型或“红色衬衫”等属性，这正是本文需要披露"
         "的能力边界。"
     )
+    para(
+        document,
+        "检测置信度表示模型对该候选框属于某类目标的相对把握，不等于正确率。人体重合、遮挡、小目标、背景纹理和训练"
+        "类别分布都会影响分数。Faster R-CNN 在输出前已进行内部筛选和非极大值抑制，但同一个人仍可能产生全身框和上半身"
+        "框两个低交并比候选；两者互相包含的比例很高，却不一定达到常规非极大值抑制的交并比阈值。本项目因此在模型输出"
+        "后只对同类别候选计算交集面积占低分候选框面积的比例，达到 0.85 时删除嵌套低分框。该规则属于工程后处理，"
+        "不应被理解为重新训练检测器。"
+    )
     heading(document, "2.3 DeepLabV3 的语义分割原理")
     para(
         document,
@@ -403,6 +495,14 @@ def build():
         "并把 DeepLab 系列视为兼顾性能的代表性路线之一[6]。需要注意，本文使用的是 torchvision 的通用 DeepLabV3"
         "  weights，而非在服装掩码上微调的解析器；其预测图中的 person 代表人物区域，不会自动拆成 T 恤、外套、裤子"
         "和鞋。"
+    )
+    para(
+        document,
+        "从计算过程看，DeepLabV3 的最后一层为每个像素位置输出 C 个类别得分，本文所用权重对应 21 个类别。代码先在网络"
+        "输出分辨率上保留完整 logits，再通过双线性插值恢复到输入图像高宽，随后沿类别维执行 argmax，把浮点得分变成"
+        "uint8 类别索引。若直接在网络输出的低分辨率索引图上插值，虽然计算更快，却会把类别编号当作连续数值处理，容易"
+        "产生边界伪影。FashionLens 选择先恢复 logits 再取最大值，并在 manifest 中记录恢复后的原图尺寸、ROI 内类别和"
+        "像素数量，便于检查掩码是否与图像对齐。"
     )
     heading(document, "2.4 两个模型的互补关系")
     para(
@@ -425,7 +525,15 @@ def build():
         "完成阈值与类别过滤，分割分支完成逐像素类别解码；检测框并集形成 ROI，区域外掩码归零；最后渲染四联图并"
         "写入 JSON 清单。"
     )
-    picture(document, "docs/assets/architecture.png", "图1  FashionLens 系统推理流程与模块关系", 15.2)
+    para(
+        document,
+        "代码按职责拆分为五个模块。models.py 只负责解析设备、加载官方权重和取得权重附带的 transforms 与类别表；"
+        "pipeline.py 在 torch.inference_mode 中完成双模型前向推理、输出过滤、嵌套框抑制和掩码尺寸恢复；core.py "
+        "提供不依赖权重的纯数组函数，包括 ROI 并集、框外归零、颜色映射和检测框绘制；visualize.py 负责四联图配色、"
+        "中英文标题和 PNG 写出；cli.py 负责命令行参数、批量遍历、计时和 manifest 记录。这种分层使测试可以在不下载"
+        "模型权重的情况下检查几何与渲染逻辑，也便于把模型推理替换为其他权重。"
+    )
+    picture(document, "docs/assets/architecture.png", "图1  FashionLens 系统推理流程与模块关系", 11.6)
     heading(document, "3.2 预训练模型、设备与预处理")
     para(
         document,
@@ -440,6 +548,14 @@ def build():
         "并同样完成设备同步。两项都不包含官方输入 transforms、目标过滤、嵌套框抑制、ROI 构造和 PNG 渲染，"
         "因此本文只把它们分别称为检测阶段与分割阶段耗时，不称为端到端总延时。",
         align=WD_ALIGN_PARAGRAPH.LEFT,
+    )
+    para(
+        document,
+        "为让运行结果能够复查，manifest 不只记录总耗时，而是保存完整输入、输出路径、设备、阈值、透明度、最长边、"
+        "DPI、开始与结束 UTC 时间、Windows 平台、Python 版本，以及 torch、torchvision、Pillow、NumPy、Matplotlib"
+        " 和 pytest 版本。程序还会读取当前 Git 提交号和文件是否处于未提交状态，并计算两个缓存权重文件的 SHA-256。"
+        "官方权重文件较大，不进入 Git 仓库；通过 URL 与哈希可以确认演示对应的是官方默认权重。精确安装环境另保存为"
+        "锁定文件，以减少不同机器解析依赖时出现的版本漂移。"
     )
     heading(document, "3.3 检测过滤、ROI 构造与掩码约束")
     para(
@@ -463,6 +579,63 @@ def build():
         "曾把完整类别表当成允许标签表；首次真实推理又暴露输入缩放与归一化缺失；目视结果后还修正了嵌套重复框。"
         f"最终 {tests_passed} 项默认单元测试全部通过。"
     )
+    para(
+        document,
+        "除静态图片输出外，项目还提供约 22 秒的实机演示视频。视频先显示实际命令行及运行参数，再按清单逐张呈现处理状态，"
+        "随后轮播五张真实四联图并给出平均耗时和检测统计。视频画面中的目标类别、分数和耗时直接读取最终 manifest，"
+        "输出图直接读取 results 目录，没有人工修改模型结果。答辩 PPT 将视频嵌入第 8 页，放映时可直接播放；论文只保留"
+        "函数级测试、数据级复现比较和代表图片，避免把动态视频拆成大量低分辨率截图。"
+    )
+    para(
+        document,
+        "端到端 smoke test 使用第 4 张户外裙装图片重新加载两个真实模型，检查人物检测、掩码形状、ROI 外是否全部为零"
+        "以及 PNG 是否成功写出。除此之外，同一环境和参数被独立运行两次：两次得到的检测框、类别、置信度、ROI 覆盖率、"
+        "语义类别和像素统计逐项一致，五张 PNG 的 SHA-256 完全相同；允许变化的是检测、分割、渲染耗时和运行时间。"
+        "这说明输出图像在固定环境下具有确定性，而计时受系统负载影响，不能把单次耗时理解为硬件常数。"
+    )
+
+    heading(document, "3.5 预训练数据来源、训练规模与项目边界")
+    para(
+        document,
+        "本节回答“数据从哪里来、模型怎样训练、本项目训练了多少”这一关键问题。结论是：Faster R-CNN 与 DeepLabV3"
+        " 的训练都由 torchvision 官方权重的原始训练流程完成，不是本项目训练；本项目只使用这两种公开预训练权重进行"
+        "推理。仓库中的五张图片有 Wikimedia Commons 页面和开放许可证，用途仅为课程功能演示、结果展示与误差分析，"
+        "没有参与参数优化，也不构成训练集、验证集或带标注测试集。"
+    )
+    para(
+        document,
+        "Faster R-CNN 默认权重属于 torchvision 的 COCO_V1 权重族[7]。COCO 是微软主导的大规模通用视觉数据集，"
+        "检测部分覆盖 80 个“thing”类别；2017 训练集通常概括为约 11.8 万张图片和 86 万个实例标注[9]。其中 person、"
+        "handbag、tie、backpack、suitcase 等类别与人物穿搭或随身配件相关，所以预训练模型可以直接检出部分时尚对象。"
+        "但 COCO 并没有把外套、衬衫、裙子分别作为一个实例类别，也没有为上衣、袖子、衣领提供像素级服装部件标签。"
+        "因此本项目从 COCO 继承的是通用目标定位和粗粒度类别能力，而不是细粒度服装语义词表。"
+    )
+    para(
+        document,
+        "torchvision 公开的目标检测参考训练脚本给出的 Faster R-CNN ResNet-50 FPN 配方为：在 8 张 V100 GPU 上训练"
+        " COCO，共 26 个 epoch，学习率计划在第 16 和 22 个 epoch 调整，采用第 3 组宽高比分组，主干由 ImageNet 上"
+        "预训练的 ResNet-50 初始化[10]。这一规模意味着模型多次遍历约十万量级的图片，以优化分类、边界框回归、区域"
+        "建议与 RoI 分支。需要说明，torchvision 权重文件本身不内嵌每一次训练的日志；论文引用官方参考脚本是为了交代"
+        "公开训练配方和数量级，而不是声称本项目复现了这 26 个 epoch。"
+    )
+    para(
+        document,
+        "DeepLabV3 默认权重属于 COCO_WITH_VOC_LABELS_V1[8]。它使用 COCO train2017 的分割监督，并把标签映射为与"
+        " PASCAL VOC 兼容的 21 类，其中 0 类为背景，其余 20 类包括 person 等常见物体；权重元数据与 manifest 均显示"
+        "分割类别数为 21[8]。官方语义分割参考脚本使用 8 张 V100，每卡批大小 4，训练脚本默认 30 个 epoch 并配合"
+        "多项式学习率衰减，ResNet-50 主干同样由 ImageNet 预训练权重初始化；推荐命令给出的初始学习率为 0.02[11]。"
+        "官方权重没有公开每张图片的人工检查过程，本论文也不臆造这些数据。能够确认的是：该模型接受 COCO 来源的"
+        "通用分割监督，学到的不是 Fashionpedia 或 DeepFashion2 式的细粒度服装标签。"
+    )
+    training_table(document)
+    para(
+        document,
+        "对本项目而言，反向传播次数为零，优化器参数更新次数为零，自建训练样本数为零，微调轮数为零。运行日志中的"
+        "“检测耗时”和“分割耗时”是单次前向推理耗时，不是训练耗时；manifest 中的 Git、包版本、输入尺寸和权重哈希"
+        "描述的是推理环境。若要把课程演示升级为可评价的服装解析研究，合理路线是固定一个带许可的服装像素标注数据子集，"
+        "明确类别映射与训练/验证/测试划分，先用预训练权重初始化再微调，最后报告 mAP、mIoU、每类交并比、精确率和"
+        "召回率。只有在拿到这些真值与重复实验后，才能讨论模型是否改进。"
+    )
 
     heading(document, "4 演示结果与分析")
     heading(document, "4.1 实验设置")
@@ -473,10 +646,18 @@ def build():
         " 许可证，第三方图片继续遵循各自许可。所有结果由同一次命令行批处理产生，配置为 CPU、最长边 960、"
         "检测阈值 0.55、掩码透明度 0.48。本文没有人工修图、替换检测框或补画掩码。"
     )
+    para(
+        document,
+        "五张图片的来源和许可逐一登记在 attribution 文件中：两张秀场图来自 CHROMAT 的公开时装秀摄影，采用"
+        " CC BY-SA 3.0；室内造型图采用 CC0；户外裙装图采用 CC BY 2.0；男装图采用 CC BY-SA 4.0。许可信息只说明"
+        "图片可以按对应条款用于演示，并不表示这些图片带有目标检测框或服装分割真值。因此，它们的作用相当于功能验收"
+        "样本：覆盖全身秀场、室内空间、户外包袋、正面男装等不同构图，帮助观察人物边界、配件、背景干扰和类别缺失，"
+        "但不能用于计算总体精度，也不能据此估计模型在真实电商数据上的泛化性能。"
+    )
     heading(document, "4.2 定量结果与界面表现")
     para(
         document,
-        f"表1给出五张图的实测记录。检测阶段平均耗时 {avg_det:.1f} ms，分割阶段平均耗时 {avg_seg:.1f} ms。"
+        f"表2给出五张图的实测记录。检测阶段平均耗时 {avg_det:.1f} ms，分割阶段平均耗时 {avg_seg:.1f} ms。"
         "这些数值只描述当前设备、输入尺寸和当次运行，不能作为模型在时尚数据集上的精度指标，也不能与 GPU 论文结果"
         "直接比较。ROI 覆盖表示保留检测框面积占全图的比例，数值越高并不代表分割越准确；它只用来说明约束作用区域"
         "大小。"
@@ -489,9 +670,7 @@ def build():
         "不改变原始 logits，也不代表模型精度发生变化。"
     ]
     para(document, profile_notes[0])
-    picture(document, "results/01_runway_chromat_janine_fashionlens.png", "图2  秀场全身造型：检测框与人物掩码的 ROI 约束可视化", 14.8)
-    picture(document, "results/04_street_outfit_bag_fashionlens.png", "图3  户外裙装与包袋造型：相近颜色和随身物件下的演示结果", 14.8)
-    picture(document, "results/05_menswear_suit_tie_fashionlens.png", "图4  男装西装与领带造型：人物及服装配件的类别边界", 14.8)
+    picture(document, "results/01_runway_chromat_janine_fashionlens.png", "图2  秀场全身造型：检测框与人物掩码的 ROI 约束可视化", 10.6)
     para(
         document,
         f"图2对应第一张秀场图。检测结果为 {target_text(items[0])}：主人物获得 {first_main_score:.2f} 的高分，"
@@ -502,6 +681,8 @@ def build():
         "的全身框；ROI 内仍出现 tvmonitor，提示舞台屏幕是此类秀场图的稳定干扰源。两张合计表明，高置信度定位与"
         "正确像素类别需要分别检查。",
     )
+    picture(document, "results/04_street_outfit_bag_fashionlens.png", "图3  户外裙装与包袋造型：相近颜色和随身物件下的演示结果", 10.6)
+    picture(document, "results/05_menswear_suit_tie_fashionlens.png", "图4  男装西装与领带造型：人物及服装配件的类别边界", 10.6)
     para(
         document,
         f"图3的户外造型检出了 person（{items[3]['detections'][0]['score']:.2f}），但没有把斜挎包或手中购物袋保留为"
@@ -565,6 +746,14 @@ def build():
         "行为，Git 历史则保存了从工作区边界、代码修正、输入许可以到实测结果的开发顺序。本文同时强调，通用预训练"
         "权重只能支撑粗粒度演示，不能冒充专用服装解析；未来需要在真实服装标注数据、细粒度模型和量化评价上继续"
         "工作。"
+    )
+    para(
+        document,
+        "围绕数据与训练，本文给出的结论是：Faster R-CNN 和 DeepLabV3 的能力来自 torchvision 官方 COCO 预训练权重，"
+        "其数据规模和参考训练配方属于官方模型背景；本项目只负责推理系统、输出后处理和可复现实验。项目没有自建训练集，"
+        "没有参数更新，也没有对服装专用数据微调，因此不报告虚构的精度提升。下一阶段若采用 Fashionpedia、DeepFashion2"
+        " 或其他有许可的像素标注数据，应固定数据划分和随机种子，并同时报告原始分割与 ROI 约束可视化的 mIoU、每类"
+        " Precision、Recall、漏检率和误差图；在获得真值前，继续使用“改变显示范围”而不是“提高精度”的表述。"
     )
 
     document.add_page_break()

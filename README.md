@@ -19,6 +19,17 @@ Faster R-CNN 定位人物与配件，使用 DeepLabV3 生成逐像素语义预�
 - 男装示例检出了 `person` 与 `tie`，但分割掩码仍只有 `person`。论文将
   这一现象作为“检测框与像素类别不等价”的直接证据。
 
+## 数据来源与训练方式
+
+- Faster R-CNN 与 DeepLabV3 均直接使用 torchvision 官方 COCO 预训练权重。
+  COCO 2017 train 的通用检测数据约为 11.8 万张图、86 万个实例标注；
+  DeepLabV3 使用映射为 21 个 VOC 兼容类别的 COCO 分割监督。
+- torchvision 公开参考配方给出的数量级为：Faster R-CNN 使用 8 张 V100、
+  26 个 epoch；DeepLabV3 使用 8 张 V100、每卡批大小 4、脚本默认 30 个
+  epoch。它们用于说明官方模型训练规模。
+- 本项目没有重新训练或微调：反向传播、优化器更新、自建训练集和微调轮数
+  均为 0。`examples/` 中的 5 张公开授权图只做推理演示。
+
 ## 仓库内容
 
 | 路径 | 内容 |
@@ -29,7 +40,8 @@ Faster R-CNN 定位人物与配件，使用 DeepLabV3 生成逐像素语义预�
 | `results/` | 5 张真实输出四联图与 `manifest.json` |
 | `docs/architecture.md` | 系统流程、设计决策与能力边界 |
 | `docs/development-log.md` | 按提交顺序记录开发与修正过程 |
-| `scripts/` | 架构图、Word 论文、答辩 PPT 的可复现构建脚本 |
+| `docs/assets/FashionLens_demo.mp4` | 由真实运行清单与输出图制作的 22 秒演示视频 |
+| `scripts/` | 架构图、演示视频、Word 论文、PPT 与视频嵌入脚本 |
 | `deliverables/` | 已逐页渲染检查的 Word 论文与 PPT 答辩稿 |
 
 ## 环境
@@ -117,12 +129,13 @@ python scripts\verify_inference.py
 
 ## 课程交付
 
-- `deliverables/FashionLens_课程论文.docx`：12 页；正文段落中统计到
-  5462 个汉字；中文正文为宋体五号、西文与数字为 Times New Roman，标题
-  统一黑色；包含摘要、关键词、配套层级标题、6 条经知网详情页核验
-  的参考文献、真实结果表与 3 组代表性四联图。
-- `deliverables/FashionLens_答辩.pptx`：11 页、16:9；含可编辑文字与
-  原生数据表；已通过 Artifact Tool 校验并用 PowerPoint 重新打开。
+- `deliverables/FashionLens_课程论文.docx`：14 页；正文段落中统计到
+  8460 个汉字；中文正文为宋体五号、西文与数字为 Times New Roman，标题
+  统一黑色；包含 11 条参考文献、训练数据与规模专节、真实结果表、缩小后的
+  架构图与 3 组代表性四联图；论文不包含项目仓库地址。
+- `deliverables/FashionLens_答辩.pptx`：12 页、16:9；含训练说明页、
+  已嵌入并自动播放的 22 秒演示视频、GitHub 仓库与 README 实机截图、
+  仓库地址、可编辑代码页和原生数据表。
 - 公开仓库：<https://github.com/weiki19/fashionlens-fashion-vision-demo>
 
 重新生成材料：
@@ -132,7 +145,10 @@ python scripts\verify_inference.py
 # OpenAI primary runtime 的 Artifact Tool Node 环境）
 python scripts\build_architecture.py
 python scripts\build_paper.py
+python -m pip install -r requirements-video.txt
+python scripts\build_demo_video.py
 node scripts\build_slides.mjs
+.\scripts\embed_demo_video.ps1
 ```
 
 ## 示例图许可
